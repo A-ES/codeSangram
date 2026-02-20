@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SheLaunch AI — Startup Growth Advisor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0b0e;
+    --bg-2: #0f1117;
+    --bg-3: #141720;
+    --bg-card: #13161e;
+    --border: rgba(255,255,255,0.07);
+    --border-accent: rgba(180,140,255,0.25);
+    --text: #e8e6f0;
+    --text-muted: #7a7890;
+    --text-dim: #4a4860;
+    --accent: #b48cff;
+    --accent-soft: rgba(180,140,255,0.12);
+    --accent-2: #7ee8d8;
+    --accent-2-soft: rgba(126,232,216,0.10);
+    --gold: #e8c87a;
+    --gold-soft: rgba(232,200,122,0.10);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    line-height: 1.7;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* AMBIENT GLOWS */
+  .glow-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .glow-orb-1 { width: 600px; height: 600px; background: rgba(180,140,255,0.06); top: -200px; right: -100px; }
+  .glow-orb-2 { width: 500px; height: 500px; background: rgba(126,232,216,0.05); top: 300px; left: -150px; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 60px;
+    background: rgba(10,11,14,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+  .nav-logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex; gap: 36px; list-style: none;
+  }
+  .nav-links a {
+    color: var(--text-muted); text-decoration: none;
+    font-size: 0.83rem; letter-spacing: 0.06em; text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-cta {
+    display: flex; gap: 12px; align-items: center;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 22px; border-radius: 6px;
+    font-size: 0.83rem; font-weight: 400; letter-spacing: 0.04em;
+    cursor: pointer; text-decoration: none; transition: all 0.25s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-ghost {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .btn-ghost:hover { border-color: var(--border-accent); color: var(--text); }
+
+  .btn-primary {
+    background: var(--accent); border: 1px solid var(--accent);
+    color: #0a0b0e; font-weight: 500;
+  }
+  .btn-primary:hover { background: #c9a8ff; box-shadow: 0 0 30px rgba(180,140,255,0.3); }
+
+  .btn-outline-accent {
+    background: transparent; border: 1px solid var(--border-accent);
+    color: var(--accent);
+  }
+  .btn-outline-accent:hover { background: var(--accent-soft); }
+
+  /* HERO */
+  .hero {
+    position: relative; min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; padding: 140px 60px 80px;
+    overflow: hidden;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent-soft); border: 1px solid var(--border-accent);
+    border-radius: 100px; padding: 6px 16px;
+    font-size: 0.76rem; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 36px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero-badge::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); display: block;
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 7vw, 6rem);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    max-width: 800px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  .hero-title em {
+    font-style: italic; color: var(--accent);
+  }
+
+  .hero-sub {
+    font-size: 1.05rem; color: var(--text-muted); max-width: 560px;
+    margin: 24px auto 0; font-weight: 300;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-actions {
+    display: flex; gap: 14px; margin-top: 44px; justify-content: center; flex-wrap: wrap;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .hero-actions .btn { padding: 14px 28px; font-size: 0.88rem; }
+
+  .hero-stats {
+    display: flex; gap: 48px; margin-top: 72px; justify-content: center; flex-wrap: wrap;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+
+  .stat {
+    display: flex; flex-direction: column; align-items: center;
+    border-left: 1px solid var(--border); padding-left: 48px;
+  }
+  .stat:first-child { border-left: none; padding-left: 0; }
+
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem; font-weight: 500; color: var(--text); line-height: 1;
+  }
+  .stat-label { font-size: 0.76rem; color: var(--text-muted); letter-spacing: 0.06em; margin-top: 4px; }
+
+  /* DASHBOARD PREVIEW */
+  .dashboard-preview {
+    position: relative; margin: 0 auto; max-width: 1000px;
+    padding: 0 60px 100px;
+    animation: fadeUp 0.8s 0.5s ease both;
+  }
+
+  .preview-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.03);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .preview-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.5;
+  }
+
+  .preview-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 28px;
+  }
+
+  .preview-title {
+    font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase;
+  }
+
+  .preview-status {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.72rem; color: var(--accent-2);
+  }
+  .preview-status::before {
+    content: ''; width: 5px; height: 5px; border-radius: 50%;
+    background: var(--accent-2); display: block;
+    box-shadow: 0 0 6px var(--accent-2);
+    animation: pulse 2s infinite;
+  }
+
+  .preview-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;
+  }
+
+  .preview-metric {
+    background: var(--bg-3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px;
+  }
+
+  .metric-label {
+    font-size: 0.7rem; color: var(--text-dim); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px;
+  }
+  .metric-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem; font-weight: 500; color: var(--text); line-height: 1;
+  }
+  .metric-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; }
+
+  .score-ring {
+    display: flex; align-items: center; gap: 16px;
+  }
+  .ring-visual {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: conic-gradient(var(--accent) 0deg, var(--accent) 280deg, var(--bg) 280deg);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .ring-visual::after {
+    content: '';
+    position: absolute; inset: 8px; border-radius: 50%;
+    background: var(--bg-3);
+  }
+  .ring-score {
+    position: relative; z-index: 1;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem; color: var(--accent);
+  }
+
+  .pathway-row {
+    display: flex; align-items: center; gap: 8px; margin-top: 4px;
+  }
+  .path-step {
+    font-size: 0.7rem; padding: 3px 10px; border-radius: 100px;
+    font-family: 'DM Mono', monospace;
+  }
+  .path-step.active { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-accent); }
+  .path-step.next { background: var(--bg); color: var(--text-dim); border: 1px solid var(--border); }
+  .path-arrow { color: var(--text-dim); font-size: 0.7rem; }
+
+  .ai-chat-box {
+    margin-top: 16px; background: var(--bg-3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .ai-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; font-weight: 600; color: #0a0b0e;
+  }
+  .ai-text {
+    font-size: 0.8rem; color: var(--text-muted); line-height: 1.5;
+  }
+  .ai-tag {
+    display: inline-block; font-size: 0.65rem; color: var(--accent);
+    background: var(--accent-soft); border-radius: 100px; padding: 2px 8px; margin-bottom: 4px;
+  }
+
+  /* SECTION SHARED */
+  section { position: relative; padding: 100px 60px; }
+
+  .section-label {
+    font-size: 0.72rem; color: var(--accent); letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 300; line-height: 1.15;
+    max-width: 600px;
+  }
+
+  .section-sub {
+    color: var(--text-muted); max-width: 520px;
+    margin-top: 16px; font-size: 0.95rem;
+  }
+
+  /* MODULES */
+  .modules-section { background: var(--bg-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+  .modules-header { margin-bottom: 56px; }
+
+  .modules-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2px;
+  }
+
+  .module-card {
+    background: var(--bg-card); padding: 36px 32px;
+    border: 1px solid var(--border);
+    position: relative; overflow: hidden;
+    transition: border-color 0.3s, background 0.3s;
+    cursor: default;
+  }
+  .module-card:hover {
+    border-color: var(--border-accent);
+    background: linear-gradient(135deg, var(--bg-card), rgba(180,140,255,0.03));
+  }
+  .module-card::after {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .module-card:hover::after { opacity: 1; }
+
+  .module-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px; font-size: 1.2rem;
+  }
+
+  .icon-purple { background: var(--accent-soft); border: 1px solid var(--border-accent); }
+  .icon-teal { background: var(--accent-2-soft); border: 1px solid rgba(126,232,216,0.2); }
+  .icon-gold { background: var(--gold-soft); border: 1px solid rgba(232,200,122,0.2); }
+
+  .module-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; font-weight: 500; margin-bottom: 10px;
+  }
+
+  .module-desc { font-size: 0.84rem; color: var(--text-muted); line-height: 1.65; margin-bottom: 20px; }
+
+  .module-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-size: 0.68rem; padding: 3px 10px; border-radius: 100px;
+    background: var(--bg-3); border: 1px solid var(--border);
+    color: var(--text-dim); letter-spacing: 0.04em; font-family: 'DM Mono', monospace;
+  }
+
+  .module-link {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.78rem; color: var(--accent); text-decoration: none;
+    margin-top: 24px; letter-spacing: 0.04em;
+    transition: gap 0.2s;
+  }
+  .module-link:hover { gap: 10px; }
+
+  /* HOW IT WORKS */
+  .how-section { max-width: 1200px; margin: 0 auto; }
+
+  .steps-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+    margin-top: 56px; background: var(--border);
+    border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  }
+
+  .step-card {
+    background: var(--bg-card); padding: 36px 28px;
+    position: relative;
+  }
+
+  .step-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.5rem; font-weight: 300; color: var(--text-dim);
+    line-height: 1; margin-bottom: 16px;
+  }
+
+  .step-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem; font-weight: 500; margin-bottom: 10px;
+  }
+
+  .step-desc { font-size: 0.82rem; color: var(--text-muted); line-height: 1.65; }
+
+  /* SDGs */
+  .sdg-section { background: var(--bg-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+  .sdg-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 48px;
+  }
+
+  .sdg-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 28px 24px;
+    transition: border-color 0.3s;
+  }
+  .sdg-card:hover { border-color: var(--border-accent); }
+
+  .sdg-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem; font-weight: 300; color: var(--accent); line-height: 1; margin-bottom: 4px;
+  }
+
+  .sdg-title {
+    font-size: 0.78rem; font-weight: 500; color: var(--text); letter-spacing: 0.04em; margin-bottom: 10px;
+  }
+
+  .sdg-desc { font-size: 0.78rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* CTA */
+  .cta-section {
+    text-align: center; padding: 120px 60px;
+    position: relative; overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 800px 400px at 50% 100%, rgba(180,140,255,0.06), transparent);
+  }
+
+  .cta-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 300; line-height: 1.15;
+    max-width: 700px; margin: 0 auto 20px;
+  }
+
+  .cta-sub { color: var(--text-muted); max-width: 500px; margin: 0 auto 44px; }
+
+  .cta-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .cta-buttons .btn { padding: 14px 32px; font-size: 0.88rem; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 60px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 16px;
+  }
+
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem; font-weight: 500; color: var(--text);
+  }
+  .footer-logo span { color: var(--accent); }
+
+  .footer-text { font-size: 0.76rem; color: var(--text-dim); }
+
+  /* DIVIDER */
+  .divider {
+    width: 100%; max-width: 1200px; margin: 0 auto;
+    border: none; border-top: 1px solid var(--border);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* CONTAINER */
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section { padding: 70px 24px; }
+    .hero { padding: 120px 24px 60px; }
+    .dashboard-preview { padding: 0 24px 70px; }
+    .preview-grid { grid-template-columns: 1fr; }
+    .steps-grid { grid-template-columns: 1fr 1fr; }
+    .sdg-grid { grid-template-columns: 1fr 1fr; }
+    .modules-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 24px; }
+    .stat { border-left: none; padding-left: 0; border-top: 1px solid var(--border); padding-top: 20px; }
+    .stat:first-child { border-top: none; padding-top: 0; }
+    footer { flex-direction: column; text-align: center; padding: 30px 24px; }
+    .cta-section { padding: 80px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">She<span>Launch</span> AI</div>
+  <ul class="nav-links">
+    <li><a href="#modules">Modules</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#sdg">Impact</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="#" class="btn btn-ghost">Sign In</a>
+    <a href="#" class="btn btn-primary">Start Free</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="glow-orb glow-orb-1"></div>
+  <div class="glow-orb glow-orb-2"></div>
+
+  <div class="hero-badge">AI-Powered Startup Growth Advisor</div>
+
+  <h1 class="hero-title">
+    Your <em>intelligent</em> pathway<br>from idea to funded startup
+  </h1>
+
+  <p class="hero-sub">
+    Personalized readiness scores, funding roadmaps, scheme discovery, and AI mentorship — built exclusively for women entrepreneurs.
+  </p>
+
+  <div class="hero-actions">
+    <a href="#" class="btn btn-primary">Start Readiness Assessment</a>
+    <a href="#" class="btn btn-outline-accent">Talk to AI Mentor</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <span class="stat-num">12+</span>
+      <span class="stat-label">Government Schemes</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">12+</span>
+      <span class="stat-label">Incubator Partners</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">5</span>
+      <span class="stat-label">AI Modules</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">4</span>
+      <span class="stat-label">UN SDGs Aligned</span>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD PREVIEW -->
+<div class="dashboard-preview">
+  <div class="preview-card">
+    <div class="preview-header">
+      <span class="preview-title">SheLaunch AI Dashboard</span>
+      <span class="preview-status">Live Analysis</span>
+    </div>
+    <div class="preview-grid">
+      <div class="preview-metric">
+        <div class="metric-label">Readiness Score</div>
+        <div class="score-ring">
+          <div class="ring-visual">
+            <span class="ring-score">78</span>
+          </div>
+          <div>
+            <div class="metric-value">78<span style="font-size:1rem;color:var(--text-muted)">/100</span></div>
+            <div class="metric-sub">Growth Ready · MVP Stage</div>
+          </div>
+        </div>
+      </div>
+      <div class="preview-metric">
+        <div class="metric-label">Funding Pathway</div>
+        <div class="metric-value" style="font-size:1.1rem;margin-bottom:10px;">₹20L Target</div>
+        <div class="pathway-row">
+          <span class="path-step active">Grant</span>
+          <span class="path-arrow">→</span>
+          <span class="path-step next">Incubator</span>
+          <span class="path-arrow">→</span>
+          <span class="path-step next">Angel</span>
+        </div>
+      </div>
+      <div class="preview-metric">
+        <div class="metric-label">Sector Match</div>
+        <div class="metric-value" style="font-size:1.3rem;">FinTech</div>
+        <div class="metric-sub" style="color:var(--accent-2);">✓ 3 Schemes Matched</div>
+      </div>
+    </div>
+    <div class="ai-chat-box">
+      <div class="ai-avatar">AI</div>
+      <div class="ai-text">
+        <span class="ai-tag">AI Mentor · just now</span><br>
+        Your market validation is strong. Focus on financial projections to attract angel investors within the next 90 days — your traction metrics are compelling.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODULES -->
+<section class="modules-section" id="modules">
+  <div class="container">
+    <div class="modules-header">
+      <div class="section-label">5 Intelligent Modules</div>
+      <h2 class="section-title">Everything you need to launch & grow</h2>
+      <p class="section-sub">One unified AI platform replacing five different portals, advisors, and directories — built exclusively for women entrepreneurs.</p>
+    </div>
+
+    <div class="modules-grid">
+      <div class="module-card">
+        <div class="module-icon icon-purple">🧠</div>
+        <div class="module-name">AI Mentor</div>
+        <p class="module-desc">Conversational AI mentor powered by Gemini. Get pitch analysis, business model validation, and strategic guidance in real time.</p>
+        <div class="module-tags">
+          <span class="tag">Pitch Analysis</span>
+          <span class="tag">PDF Upload</span>
+          <span class="tag">Multimodal AI</span>
+        </div>
+        <a href="#" class="module-link">Start Mentoring <span>→</span></a>
+      </div>
+
+      <div class="module-card">
+        <div class="module-icon icon-teal">📊</div>
+        <div class="module-name">Readiness Assessment</div>
+        <p class="module-desc">AI-powered startup maturity scoring. Get your 0–100 readiness score with a personalized 30–60 day actionable roadmap.</p>
+        <div class="module-tags">
+          <span class="tag">0–100 Score</span>
+          <span class="tag">AI Scoring</span>
+          <span class="tag">Roadmap</span>
+        </div>
+        <a href="#" class="module-link">Assess Now <span>→</span></a>
+      </div>
+
+      <div class="module-card">
+        <div class="module-icon icon-gold">🗺️</div>
+        <div class="module-name">Funding Pathway Advisor</div>
+        <p class="module-desc">RAG-powered funding strategy generation. Get a sequenced Grant → Incubator → Angel → VC roadmap tailored to your startup.</p>
+        <div class="module-tags">
+          <span class="tag">RAG Architecture</span>
+          <span class="tag">Funding Roadmap</span>
+          <span class="tag">Timeline</span>
+        </div>
+        <a href="#" class="module-link">Plan Funding <span>→</span></a>
+      </div>
+
+      <div class="module-card">
+        <div class="module-icon icon-purple">🏛️</div>
+        <div class="module-name">Govt Scheme Aggregator</div>
+        <p class="module-desc">12+ curated, verified government schemes for women entrepreneurs. Filter by sector, stage, and funding type instantly.</p>
+        <div class="module-tags">
+          <span class="tag">12+ Schemes</span>
+          <span class="tag">Verified Data</span>
+          <span class="tag">Smart Filter</span>
+        </div>
+        <a href="#" class="module-link">Explore Schemes <span>→</span></a>
+      </div>
+
+      <div class="module-card">
+        <div class="module-icon icon-teal">🏢</div>
+        <div class="module-name">Incubator Aggregator</div>
+        <p class="module-desc">AI-powered incubator matching. Discover 12+ top incubators with match scores, equity details, and application guidance.</p>
+        <div class="module-tags">
+          <span class="tag">AI Matching</span>
+          <span class="tag">12+ Incubators</span>
+          <span class="tag">Match Score</span>
+        </div>
+        <a href="#" class="module-link">Find Incubators <span>→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" style="padding:100px 60px;">
+  <div class="container">
+    <div class="section-label">Process</div>
+    <h2 class="section-title">From registration to funded startup</h2>
+    <p class="section-sub">A structured four-step journey designed to take you from assessment to investment-ready in the shortest possible time.</p>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-title">Assessment</div>
+        <p class="step-desc">Complete the startup readiness form. AI scores your maturity across 6 dimensions and identifies your growth gaps.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-title">Funding Plan</div>
+        <p class="step-desc">AI generates your personalized funding roadmap with matched schemes and incubators tailored to your sector and stage.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-title">Discover & Apply</div>
+        <p class="step-desc">Explore matched schemes and incubators. Apply with AI-prepared checklists and eligibility pre-screening.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <div class="step-title">Get Mentored</div>
+        <p class="step-desc">Chat with AI Mentor for pitch refinement, compliance guidance, and continuous growth strategy support.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SDG -->
+<section class="sdg-section" id="sdg">
+  <div class="container">
+    <div class="section-label">Impact</div>
+    <h2 class="section-title">Aligned with UN Sustainable Development Goals</h2>
+    <p class="section-sub">SheLaunch AI drives measurable impact across four global development goals.</p>
+
+    <div class="sdg-grid">
+      <div class="sdg-card">
+        <div class="sdg-num">5</div>
+        <div class="sdg-title">Gender Equality</div>
+        <p class="sdg-desc">Empowering women through AI mentorship and democratized funding access.</p>
+      </div>
+      <div class="sdg-card">
+        <div class="sdg-num">8</div>
+        <div class="sdg-title">Decent Work & Growth</div>
+        <p class="sdg-desc">Accelerating startup sustainability and driving measurable economic impact.</p>
+      </div>
+      <div class="sdg-card">
+        <div class="sdg-num">9</div>
+        <div class="sdg-title">Industry & Innovation</div>
+        <p class="sdg-desc">AI-powered digital infrastructure delivering equal innovation access.</p>
+      </div>
+      <div class="sdg-card">
+        <div class="sdg-num">10</div>
+        <div class="sdg-title">Reduced Inequalities</div>
+        <p class="sdg-desc">Democratizing access to government schemes, mentors, and capital for all.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2 class="cta-title">Ready to launch<br>your startup?</h2>
+  <p class="cta-sub">Join thousands of women entrepreneurs leveraging AI to accelerate their startup journey from idea to funded.</p>
+  <div class="cta-buttons">
+    <a href="#" class="btn btn-primary">Start Free Assessment</a>
+    <a href="#" class="btn btn-ghost">Talk to AI Mentor</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">She<span>Launch</span> AI</div>
+  <div class="footer-text">Aligned with UN SDG Goals 5 · 8 · 9 · 10</div>
+  <div class="footer-text">© 2025 SheLaunch AI. Built for women entrepreneurs.</div>
+</footer>
+
+</body>
+</html>
