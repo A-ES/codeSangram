@@ -15,11 +15,16 @@ app.use('/api/*', cors())
 
 // Pages
 app.get('/', (c) => c.html(homePage()))
+app.get('/hi', (c) => c.html(homePage('hi')))
+app.get('/kn', (c) => c.html(homePage('kn')))
+app.get('/ta', (c) => c.html(homePage('ta')))
+app.get('/te', (c) => c.html(homePage('te')))
 app.get('/assessment', (c) => c.html(assessmentPage()))
 app.get('/schemes', (c) => c.html(schemesPage()))
 app.get('/incubators', (c) => c.html(incubatorsPage()))
 app.get('/funding', (c) => c.html(fundingPage()))
 app.get('/mentor', (c) => c.html(mentorPage()))
+
 
 // API Endpoints
 

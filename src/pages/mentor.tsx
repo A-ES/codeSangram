@@ -1,229 +1,766 @@
-export const mentorPage = () => `
+export const mentorPage = () => {
+  return `
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Mentor – SheLaunch AI</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<title>AI Mentor — SheLaunch AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-  * { font-family: 'Inter', sans-serif; }
-  .gradient-text { background: linear-gradient(135deg, #7c3aed, #db2777); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-  .chat-container { height: calc(100vh - 320px); min-height: 400px; overflow-y: auto; }
-  .msg-ai { background: linear-gradient(135deg, #f5f3ff, #ede9fe); border: 1px solid #ddd6fe; }
-  .msg-user { background: linear-gradient(135deg, #7c3aed, #db2777); }
-  .typing-dot { animation: typingDot 1.4s ease-in-out infinite; }
+  :root {
+    --bg: #0a0b0e;
+    --bg-2: #0f1117;
+    --bg-3: #141720;
+    --bg-card: #13161e;
+    --border: rgba(255,255,255,0.07);
+    --border-accent: rgba(180,140,255,0.25);
+    --text: #e8e6f0;
+    --text-muted: #7a7890;
+    --text-dim: #4a4860;
+    --accent: #b48cff;
+    --accent-soft: rgba(180,140,255,0.12);
+    --accent-2: #7ee8d8;
+    --accent-2-soft: rgba(126,232,216,0.10);
+    --gold: #e8c87a;
+    --gold-soft: rgba(232,200,122,0.10);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { height: 100%; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.7;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.4;
+  }
+
+  nav {
+    position: relative; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 48px;
+    background: rgba(10,11,14,0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; font-weight: 500; letter-spacing: 0.02em;
+    color: var(--text); text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex; gap: 32px; list-style: none;
+  }
+  .nav-links a {
+    color: var(--text-muted); text-decoration: none;
+    font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--text); }
+  .nav-links a.active { color: var(--accent); }
+
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+
+  .status-dot {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.72rem; color: var(--accent-2);
+    font-family: 'DM Mono', monospace;
+  }
+  .status-dot::before {
+    content: ''; width: 5px; height: 5px; border-radius: 50%;
+    background: var(--accent-2); display: block;
+    box-shadow: 0 0 6px var(--accent-2);
+    animation: pulse 2s infinite;
+  }
+  .status-dot.offline { color: var(--text-dim); }
+  .status-dot.offline::before { background: var(--text-dim); box-shadow: none; animation: none; }
+  .status-dot.error { color: #ff6b6b; }
+  .status-dot.error::before { background: #ff6b6b; box-shadow: 0 0 6px #ff6b6b; animation: none; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 999;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-overlay.hidden { display: none; }
+  .modal {
+    background: var(--bg-card); border: 1px solid var(--border-accent);
+    border-radius: 16px; padding: 36px; width: 460px; max-width: 90vw;
+    position: relative;
+  }
+  .modal::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .modal-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 400; margin-bottom: 6px;
+  }
+  .modal-sub { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 24px; line-height: 1.6; }
+  .modal-label {
+    font-size: 0.68rem; color: var(--text-dim); letter-spacing: 0.1em;
+    text-transform: uppercase; font-family: 'DM Mono', monospace;
+    display: block; margin-bottom: 8px;
+  }
+  .modal-input {
+    width: 100%; background: var(--bg-3); border: 1px solid var(--border);
+    color: var(--text); border-radius: 8px; padding: 11px 14px;
+    font-size: 0.85rem; font-family: 'DM Mono', monospace;
+    outline: none; transition: border-color 0.2s; margin-bottom: 6px;
+    letter-spacing: 0.04em;
+  }
+  .modal-input:focus { border-color: var(--border-accent); }
+  .modal-input::placeholder { color: var(--text-dim); letter-spacing: 0; }
+  .modal-hint {
+    font-size: 0.72rem; color: var(--text-dim); margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .modal-hint a { color: var(--accent); text-decoration: none; }
+  .modal-hint a:hover { text-decoration: underline; }
+  .modal-btn {
+    width: 100%; padding: 12px; border-radius: 8px;
+    background: var(--accent); border: none; color: #0a0b0e;
+    font-size: 0.85rem; font-weight: 500; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+  }
+  .modal-btn:hover { background: #c9a8ff; }
+  .modal-error {
+    font-size: 0.75rem; color: #ff6b6b;
+    margin-top: 10px; display: none;
+  }
+
+  .key-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg-3); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 10px;
+    font-size: 0.7rem; color: var(--text-dim);
+    font-family: 'DM Mono', monospace; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .key-badge:hover { border-color: var(--border-accent); color: var(--accent); }
+  .key-badge .key-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--text-dim); }
+  .key-badge.set .key-dot { background: var(--accent-2); box-shadow: 0 0 5px var(--accent-2); }
+  .key-badge.set { color: var(--text-muted); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 18px; border-radius: 6px;
+    font-size: 0.78rem; font-weight: 400; letter-spacing: 0.04em;
+    cursor: pointer; text-decoration: none; transition: all 0.25s;
+    font-family: 'DM Sans', sans-serif; border: none;
+  }
+  .btn-ghost {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .btn-ghost:hover { border-color: rgba(255,80,80,0.3); color: #ff6b6b; }
+
+  .main {
+    display: flex; flex: 1; overflow: hidden; position: relative; z-index: 1;
+  }
+
+  .sidebar {
+    width: 280px; flex-shrink: 0;
+    background: var(--bg-2);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sidebar-section {
+    padding: 20px; border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-label {
+    font-size: 0.65rem; color: var(--text-dim);
+    letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 14px; font-family: 'DM Mono', monospace;
+  }
+
+  .ctx-group { margin-bottom: 12px; }
+  .ctx-label {
+    font-size: 0.65rem; color: var(--text-dim);
+    letter-spacing: 0.08em; text-transform: uppercase;
+    display: block; margin-bottom: 5px; font-family: 'DM Mono', monospace;
+  }
+  .ctx-select {
+    width: 100%; background: var(--bg-3);
+    border: 1px solid var(--border); color: var(--text-muted);
+    border-radius: 6px; padding: 7px 10px;
+    font-size: 0.78rem; font-family: 'DM Sans', sans-serif;
+    appearance: none; cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .ctx-select:focus { outline: none; border-color: var(--border-accent); }
+
+  .ctx-hint {
+    background: var(--accent-soft); border: 1px solid var(--border-accent);
+    border-radius: 6px; padding: 8px 10px;
+    font-size: 0.72rem; color: var(--accent); margin-top: 10px;
+    line-height: 1.5;
+  }
+
+  .upload-zone {
+    border: 1px dashed rgba(255,255,255,0.1);
+    border-radius: 8px; padding: 18px;
+    text-align: center; cursor: pointer;
+    transition: all 0.25s;
+  }
+  .upload-zone:hover {
+    border-color: var(--border-accent);
+    background: var(--accent-soft);
+  }
+  .upload-icon { font-size: 1.4rem; margin-bottom: 6px; opacity: 0.5; }
+  .upload-text { font-size: 0.75rem; color: var(--text-dim); line-height: 1.5; }
+  .upload-success {
+    background: rgba(126,232,216,0.08);
+    border: 1px solid rgba(126,232,216,0.2);
+    border-radius: 8px; padding: 10px 12px;
+    font-size: 0.75rem; color: var(--accent-2);
+    display: none;
+  }
+
+  .prompts-scroll {
+    flex: 1; overflow-y: auto; padding: 16px 20px;
+  }
+  .prompts-scroll::-webkit-scrollbar { width: 3px; }
+  .prompts-scroll::-webkit-scrollbar-track { background: transparent; }
+  .prompts-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .prompt-btn {
+    width: 100%; text-align: left;
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px;
+    font-size: 0.78rem; color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer; transition: all 0.2s;
+    margin-bottom: 6px; display: block;
+    line-height: 1.5;
+  }
+  .prompt-btn:hover {
+    border-color: var(--border-accent);
+    color: var(--text); background: var(--accent-soft);
+  }
+
+  .chat-area {
+    flex: 1; display: flex; flex-direction: column; overflow: hidden;
+  }
+
+  .chat-header {
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .chat-header-left { display: flex; align-items: center; gap: 14px; }
+
+  .mentor-avatar {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; font-weight: 600; color: #0a0b0e;
+    flex-shrink: 0;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .chat-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; font-weight: 500;
+  }
+  .chat-subtitle {
+    font-size: 0.7rem; color: var(--text-dim);
+    font-family: 'DM Mono', monospace; letter-spacing: 0.06em;
+  }
+
+  .messages {
+    flex: 1; overflow-y: auto;
+    padding: 24px 28px;
+    display: flex; flex-direction: column; gap: 20px;
+  }
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .msg-row { display: flex; gap: 12px; animation: msgIn 0.3s ease; }
+  .msg-row.user { flex-direction: row-reverse; }
+
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg-avatar {
+    width: 32px; height: 32px; border-radius: 8px;
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 500;
+    font-family: 'DM Mono', monospace; align-self: flex-end;
+  }
+  .msg-avatar.ai {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #0a0b0e;
+  }
+  .msg-avatar.user {
+    background: var(--bg-3); border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  .msg-content { max-width: 680px; }
+  .msg-row.user .msg-content { align-items: flex-end; display: flex; flex-direction: column; }
+
+  .msg-bubble {
+    border-radius: 14px; padding: 14px 18px;
+    font-size: 0.85rem; line-height: 1.7;
+  }
+  .msg-bubble.ai {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+    color: var(--text);
+  }
+  .msg-bubble.user {
+    background: var(--accent-soft);
+    border: 1px solid var(--border-accent);
+    border-bottom-right-radius: 4px;
+    color: var(--text);
+  }
+
+  .msg-time {
+    font-size: 0.65rem; color: var(--text-dim);
+    margin-top: 4px; font-family: 'DM Mono', monospace;
+    letter-spacing: 0.04em;
+  }
+  .msg-row.user .msg-time { text-align: right; }
+
+  .typing-bubble {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 14px; border-bottom-left-radius: 4px;
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .typing-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); opacity: 0.6;
+    animation: typingBounce 1.4s ease-in-out infinite;
+  }
   .typing-dot:nth-child(2) { animation-delay: 0.2s; }
   .typing-dot:nth-child(3) { animation-delay: 0.4s; }
-  @keyframes typingDot { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
-  .quick-btn { transition: all 0.2s; border: 2px solid #e5e7eb; }
-  .quick-btn:hover { border-color: #7c3aed; background: #f5f3ff; color: #7c3aed; }
-  .input-box:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,0.1); outline: none; }
-  .send-btn { background: linear-gradient(135deg, #7c3aed, #db2777); transition: all 0.2s; }
-  .send-btn:hover { opacity: 0.9; }
-  .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .suggestion-chip { transition: all 0.2s; }
-  .suggestion-chip:hover { background: #7c3aed; color: white; border-color: #7c3aed; }
-  .pitch-upload { border: 2px dashed #d1d5db; transition: all 0.2s; }
-  .pitch-upload:hover { border-color: #7c3aed; background: #f5f3ff; }
-  .msg-enter { animation: msgEnter 0.3s ease-out; }
-  @keyframes msgEnter { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
-  pre { white-space: pre-wrap; word-break: break-word; }
+  @keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  .chips-row {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding: 0 28px 16px; flex-shrink: 0;
+  }
+  .chip {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 100px; padding: 5px 14px;
+    font-size: 0.75rem; color: var(--text-muted);
+    cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .chip:hover {
+    border-color: var(--border-accent); color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .input-area {
+    padding: 16px 28px 20px;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .input-row {
+    display: flex; align-items: flex-end; gap: 12px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px;
+    transition: border-color 0.2s;
+  }
+  .input-row:focus-within { border-color: var(--border-accent); }
+
+  .input-actions-left {
+    display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+  }
+
+  .input-icon-btn {
+    width: 30px; height: 30px; border-radius: 6px;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text-dim); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .input-icon-btn:hover { border-color: var(--border-accent); color: var(--accent); }
+
+  #chatInput {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text); font-size: 0.85rem;
+    font-family: 'DM Sans', sans-serif; font-weight: 300;
+    resize: none; max-height: 120px; line-height: 1.6;
+  }
+  #chatInput::placeholder { color: var(--text-dim); }
+
+  .send-btn {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: var(--accent); border: none;
+    color: #0a0b0e; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.2s;
+    font-size: 0.85rem;
+  }
+  .send-btn:hover { background: #c9a8ff; box-shadow: 0 0 20px rgba(180,140,255,0.3); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .input-hint {
+    font-size: 0.68rem; color: var(--text-dim);
+    margin-top: 8px; font-family: 'DM Mono', monospace;
+    letter-spacing: 0.04em;
+  }
+  kbd {
+    background: var(--bg-3); border: 1px solid var(--border);
+    border-radius: 3px; padding: 1px 5px; font-size: 0.65rem;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .msg-bubble h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; font-weight: 500; color: var(--text);
+    margin: 12px 0 6px;
+  }
+  .msg-bubble h3:first-child { margin-top: 0; }
+  .msg-bubble strong { color: var(--text); font-weight: 500; }
+  .msg-bubble em { color: var(--text-muted); }
+  .msg-bubble blockquote {
+    border-left: 2px solid var(--accent);
+    padding-left: 12px; margin: 8px 0;
+    color: var(--accent); font-size: 0.8rem;
+    font-style: italic;
+  }
+  .msg-bubble code {
+    background: var(--bg-3); border: 1px solid var(--border);
+    padding: 1px 6px; border-radius: 4px;
+    font-family: 'DM Mono', monospace; font-size: 0.75rem;
+    color: var(--accent-2);
+  }
+  .msg-bubble pre {
+    background: var(--bg-3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px; margin: 8px 0;
+    font-family: 'DM Mono', monospace; font-size: 0.75rem;
+    color: var(--text-muted); overflow-x: auto;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .msg-bubble .check { color: var(--accent-2); font-weight: 500; }
+  .msg-bubble .cross { color: #ff6b6b; font-weight: 500; }
+  .msg-bubble .warn { color: var(--gold); font-weight: 500; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .mic-btn {
+    width: 30px; height: 30px; border-radius: 6px;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text-dim); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; transition: all 0.2s; flex-shrink: 0;
+  }
+  .mic-btn:hover { border-color: var(--border-accent); color: var(--accent); }
+  .mic-btn.recording {
+    border-color: #ff6b6b; color: #ff6b6b;
+    background: rgba(255,107,107,0.1);
+    animation: micPulse 1s ease-in-out infinite;
+  }
+  @keyframes micPulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(255,107,107,0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(255,107,107,0); }
+  }
+
+  .voice-bar {
+    display: none;
+    align-items: center; gap: 12px;
+    background: rgba(255,107,107,0.06);
+    border: 1px solid rgba(255,107,107,0.2);
+    border-radius: 10px; padding: 10px 14px;
+    margin-bottom: 8px;
+  }
+  .voice-bar.active { display: flex; }
+
+  .voice-indicator {
+    display: flex; align-items: center; gap: 3px; flex-shrink: 0;
+  }
+  .voice-bar-line {
+    width: 3px; border-radius: 2px; background: #ff6b6b;
+    animation: voiceWave 0.6s ease-in-out infinite alternate;
+  }
+  .voice-bar-line:nth-child(1) { height: 8px;  animation-delay: 0s; }
+  .voice-bar-line:nth-child(2) { height: 16px; animation-delay: 0.1s; }
+  .voice-bar-line:nth-child(3) { height: 22px; animation-delay: 0.2s; }
+  .voice-bar-line:nth-child(4) { height: 14px; animation-delay: 0.3s; }
+  .voice-bar-line:nth-child(5) { height: 20px; animation-delay: 0.15s; }
+  .voice-bar-line:nth-child(6) { height: 10px; animation-delay: 0.25s; }
+  .voice-bar-line:nth-child(7) { height: 18px; animation-delay: 0.05s; }
+  @keyframes voiceWave {
+    from { transform: scaleY(0.4); opacity: 0.5; }
+    to   { transform: scaleY(1);   opacity: 1; }
+  }
+
+  .voice-label {
+    font-size: 0.75rem; color: #ff8a8a;
+    font-family: 'DM Mono', monospace; flex: 1;
+  }
+  .voice-timer {
+    font-size: 0.72rem; color: #ff6b6b;
+    font-family: 'DM Mono', monospace; letter-spacing: 0.06em;
+  }
+  .voice-stop {
+    background: rgba(255,107,107,0.15); border: 1px solid rgba(255,107,107,0.3);
+    color: #ff8a8a; border-radius: 6px; padding: 4px 10px;
+    font-size: 0.72rem; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .voice-stop:hover { background: rgba(255,107,107,0.25); }
+
+  .transcript-preview {
+    display: none;
+    background: var(--bg-3); border: 1px solid var(--border-accent);
+    border-radius: 8px; padding: 10px 14px; margin-bottom: 8px;
+    font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;
+  }
+  .transcript-preview.visible { display: block; }
+  .transcript-preview strong {
+    font-size: 0.68rem; color: var(--accent);
+    font-family: 'DM Mono', monospace; letter-spacing: 0.08em;
+    text-transform: uppercase; display: block; margin-bottom: 4px;
+  }
+  .transcript-actions {
+    display: flex; gap: 8px; margin-top: 8px;
+  }
+  .tr-btn {
+    font-size: 0.72rem; padding: 3px 10px; border-radius: 5px;
+    cursor: pointer; border: 1px solid; font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .tr-send { background: var(--accent-soft); border-color: var(--border-accent); color: var(--accent); }
+  .tr-send:hover { background: rgba(180,140,255,0.2); }
+  .tr-discard { background: transparent; border-color: var(--border); color: var(--text-dim); }
+  .tr-discard:hover { border-color: rgba(255,107,107,0.4); color: #ff8a8a; }
+
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    nav { padding: 14px 20px; }
+    .nav-links { display: none; }
+    .messages { padding: 16px; }
+    .chat-header { padding: 14px 16px; }
+    .chips-row { padding: 0 16px 12px; }
+    .input-area { padding: 12px 16px 16px; }
+  }
 </style>
 </head>
-<body class="bg-gray-50 min-h-screen flex flex-col">
+<body>
 
-<nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
-  <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
-    <a href="/" class="flex items-center gap-2">
-      <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center">
-        <i class="fas fa-rocket text-white text-xs"></i>
-      </div>
-      <span class="font-bold text-gray-900">SheLaunch <span class="gradient-text">AI</span></span>
-    </a>
-    <div class="flex gap-4 text-sm">
-      <a href="/assessment" class="text-gray-500 hover:text-purple-700">Assessment</a>
-      <a href="/funding" class="text-gray-500 hover:text-purple-700">Funding</a>
-      <a href="/schemes" class="text-gray-500 hover:text-purple-700">Schemes</a>
-      <a href="/incubators" class="text-gray-500 hover:text-purple-700">Incubators</a>
+<nav>
+  <a href="/" class="nav-logo">She<span>Launch</span> AI</a>
+  <ul class="nav-links">
+    <li><a href="/mentor" class="active">AI Mentor</a></li>
+    <li><a href="/assessment">Assessment</a></li>
+    <li><a href="/funding">Funding</a></li>
+    <li><a href="/schemes">Schemes</a></li>
+    <li><a href="/incubators">Incubators</a></li>
+  </ul>
+  <div class="nav-right">
+    <span class="status-dot offline" id="statusDot">Gemini 2.5 Flash · No Key</span>
+    <div class="key-badge" id="keyBadge" onclick="openApiModal()" title="Configure Gemini API key">
+      <span class="key-dot"></span>
+      <span id="keyBadgeText">Add API Key</span>
     </div>
+    <button class="btn btn-ghost" onclick="clearChat()">↺ Clear</button>
   </div>
 </nav>
 
-<div class="max-w-6xl mx-auto px-4 py-6 flex-1 flex flex-col">
-
-  <!-- Header -->
-  <div class="flex items-center justify-between mb-4">
-    <div>
-      <div class="inline-flex items-center gap-2 bg-purple-50 border border-purple-100 rounded-full px-3 py-1 mb-2">
-        <i class="fas fa-robot text-purple-600 text-xs"></i>
-        <span class="text-purple-700 text-xs font-semibold">AI MENTOR · GEMINI-POWERED</span>
-        <span class="w-2 h-2 rounded-full bg-green-400 inline-block ml-1"></span>
-        <span class="text-green-600 text-xs">Online</span>
-      </div>
-      <h1 class="text-2xl font-black text-gray-900">AI Startup <span class="gradient-text">Mentor</span></h1>
+<div class="modal-overlay" id="apiModal">
+  <div class="modal">
+    <div class="modal-title">Connect Gemini AI</div>
+    <p class="modal-sub">Enter your Gemini API key to enable real AI-powered mentorship. Uses <strong>gemini-2.5-flash</strong> — free tier includes 15 requests/min and 1,500 requests/day. Your key is stored only in your browser session.</p>
+    <label class="modal-label">Gemini API Key</label>
+    <input type="password" class="modal-input" id="apiKeyInput" placeholder="AIza..." autocomplete="off" onkeydown="if(event.key==='Enter') saveApiKey()">
+    <div class="modal-hint">
+      Get a free API key at <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a> → Get API Key.
     </div>
-    <button onclick="clearChat()" class="text-gray-400 hover:text-red-500 transition-colors text-xs border border-gray-200 px-3 py-1.5 rounded-lg hover:border-red-200">
-      <i class="fas fa-trash-alt mr-1"></i> Clear Chat
-    </button>
+    <button class="modal-btn" onclick="saveApiKey()">Connect to Gemini</button>
+    <div class="modal-error" id="modalError"></div>
   </div>
+</div>
 
-  <div class="flex gap-4 flex-1">
-    <!-- Main Chat -->
-    <div class="flex-1 flex flex-col">
-      <!-- Chat Window -->
-      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 flex-1 flex flex-col overflow-hidden mb-3">
-        <div class="chat-container p-4 space-y-4" id="chatMessages">
-          <!-- Welcome Message -->
-          <div class="msg-enter">
-            <div class="flex items-start gap-3">
-              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center flex-shrink-0">
-                <i class="fas fa-robot text-white text-sm"></i>
-              </div>
-              <div class="flex-1">
-                <div class="msg-ai rounded-2xl rounded-tl-none p-4 max-w-2xl">
-                  <div class="font-semibold text-purple-800 text-sm mb-2">👋 Hello! I'm your AI Mentor powered by Gemini</div>
-                  <div class="text-gray-700 text-sm leading-relaxed space-y-2">
-                    <p>I'm here to help you navigate your entrepreneurship journey with <strong>expert guidance</strong> on:</p>
-                    <ul class="list-none space-y-1 ml-2">
-                      <li>🎯 Pitch deck structuring & refinement</li>
-                      <li>📊 Business model validation & market analysis</li>
-                      <li>💰 Funding strategy & investor communication</li>
-                      <li>⚖️ Compliance guidance & legal basics</li>
-                      <li>📝 Grant writing assistance</li>
-                      <li>🚀 Go-to-market strategy</li>
-                    </ul>
-                    <p class="mt-2 text-purple-700 font-medium">What would you like to work on today?</p>
-                  </div>
-                </div>
-                <div class="text-xs text-gray-400 mt-1 ml-1">SheLaunch AI Mentor · Just now</div>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Quick Suggestions -->
-        <div class="px-4 pb-3 border-t border-gray-50 pt-3" id="quickSuggestions">
-          <div class="flex flex-wrap gap-2">
-            <button class="suggestion-chip text-xs px-3 py-1.5 rounded-full border border-gray-200 text-gray-600 cursor-pointer" onclick="sendQuick(this)">How do I structure my pitch deck?</button>
-            <button class="suggestion-chip text-xs px-3 py-1.5 rounded-full border border-gray-200 text-gray-600 cursor-pointer" onclick="sendQuick(this)">What makes a strong value proposition?</button>
-            <button class="suggestion-chip text-xs px-3 py-1.5 rounded-full border border-gray-200 text-gray-600 cursor-pointer" onclick="sendQuick(this)">How to approach angel investors?</button>
-            <button class="suggestion-chip text-xs px-3 py-1.5 rounded-full border border-gray-200 text-gray-600 cursor-pointer" onclick="sendQuick(this)">DPIIT Startup India registration process</button>
-          </div>
-        </div>
-        
-        <!-- Input Area -->
-        <div class="p-4 border-t border-gray-100 bg-gray-50 rounded-b-2xl">
-          <div class="flex items-end gap-3">
-            <div class="flex-1">
-              <textarea id="chatInput" class="input-box w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 resize-none bg-white" rows="2" placeholder="Ask anything about your startup journey..." onkeydown="handleKey(event)"></textarea>
-            </div>
-            <button onclick="sendMessage()" class="send-btn text-white w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" id="sendBtn">
-              <i class="fas fa-paper-plane text-sm"></i>
-            </button>
-          </div>
-          <div class="flex items-center gap-3 mt-2">
-            <label class="cursor-pointer flex items-center gap-1.5 text-xs text-gray-500 hover:text-purple-600 transition-colors">
-              <i class="fas fa-file-pdf text-red-400"></i>
-              <span>Upload Pitch PDF</span>
-              <input type="file" accept=".pdf,.txt" class="hidden" id="pdfInput" onchange="handleFileUpload(this)">
-            </label>
-            <span class="text-gray-300">|</span>
-            <span class="text-xs text-gray-400"><kbd class="bg-gray-100 px-1.5 py-0.5 rounded text-xs">Shift+Enter</kbd> for new line · <kbd class="bg-gray-100 px-1.5 py-0.5 rounded text-xs">Enter</kbd> to send</span>
-          </div>
+<div class="main">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Your Context</div>
+      <div class="ctx-group">
+        <label class="ctx-label">Startup Stage</label>
+        <select id="ctxStage" class="ctx-select">
+          <option>Idea Stage</option>
+          <option selected>MVP Stage</option>
+          <option>Early Revenue</option>
+          <option>Growth Stage</option>
+        </select>
+      </div>
+      <div class="ctx-group">
+        <label class="ctx-label">Sector</label>
+        <select id="ctxSector" class="ctx-select">
+          <option>Technology / SaaS</option>
+          <option selected>FinTech</option>
+          <option>HealthTech</option>
+          <option>AgriTech</option>
+          <option>EdTech</option>
+          <option>Social Enterprise</option>
+        </select>
+      </div>
+      <div class="ctx-group">
+        <label class="ctx-label">Primary Challenge</label>
+        <select id="ctxChallenge" class="ctx-select">
+          <option>Finding funding</option>
+          <option>Product development</option>
+          <option>Customer acquisition</option>
+          <option>Team building</option>
+          <option>Compliance</option>
+        </select>
+      </div>
+      <div class="ctx-hint">Context shapes advice precision. Update anytime.</div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Voice Language</div>
+      <div class="ctx-group">
+        <label class="ctx-label">Recognition Language</label>
+        <select id="voiceLang" class="ctx-select">
+          <option value="en-IN">English (India)</option>
+          <option value="hi-IN">हिंदी — Hindi</option>
+          <option value="ta-IN">தமிழ் — Tamil</option>
+          <option value="te-IN">తెలుగు — Telugu</option>
+          <option value="bn-IN">বাংলা — Bengali</option>
+          <option value="mr-IN">मराठी — Marathi</option>
+          <option value="gu-IN">ગુજરાતી — Gujarati</option>
+          <option value="kn-IN">ಕನ್ನಡ — Kannada</option>
+          <option value="ml-IN">മലയാളം — Malayalam</option>
+          <option value="pa-IN">ਪੰਜਾਬੀ — Punjabi</option>
+          <option value="ur-PK">اردو — Urdu</option>
+          <option value="en-US">English (US)</option>
+        </select>
+      </div>
+      <div class="ctx-hint">🎤 Tap the mic in the chat input to speak in your language. Gemini understands all Indian languages.</div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Pitch Deck Analysis</div>
+      <div class="upload-zone" onclick="document.getElementById('pdfInput').click()" id="uploadZone">
+        <div class="upload-icon">⬆</div>
+        <div class="upload-text">Upload pitch deck for<br>AI analysis · PDF or TXT</div>
+        <input type="file" accept=".pdf,.txt" id="pdfInput" style="display:none" onchange="handleFileUpload(this)">
+      </div>
+      <div class="upload-success" id="uploadSuccess"></div>
+    </div>
+
+    <div class="prompts-scroll">
+      <div class="sidebar-label">Expert Prompts</div>
+      <button class="prompt-btn" onclick="sendQuick(this)">📊 Evaluate my business model viability</button>
+      <button class="prompt-btn" onclick="sendQuick(this)">🎯 Help me define my TAM, SAM, SOM</button>
+      <button class="prompt-btn" onclick="sendQuick(this)">💡 What key metrics should I track?</button>
+      <button class="prompt-btn" onclick="sendQuick(this)">📝 Draft an executive summary</button>
+      <button class="prompt-btn" onclick="sendQuick(this)">🤝 How to prepare for investor DD?</button>
+      <button class="prompt-btn" onclick="sendQuick(this)">🏆 Success patterns for women founders</button>
+    </div>
+  </aside>
+
+  <div class="chat-area">
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <div class="mentor-avatar">AI</div>
+        <div>
+          <div class="chat-title">AI Startup Mentor</div>
+          <div class="chat-subtitle">GEMINI-POWERED · CONTEXT-AWARE</div>
         </div>
       </div>
     </div>
-    
-    <!-- Right Sidebar: Context Panel -->
-    <div class="w-72 hidden lg:flex flex-col gap-4">
-      
-      <!-- Profile Context -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-        <h3 class="font-bold text-gray-900 text-sm mb-3 flex items-center gap-2">
-          <i class="fas fa-user-circle text-purple-600"></i> Your Context
-        </h3>
-        <div class="space-y-2 text-xs">
-          <div>
-            <label class="text-gray-400 block mb-0.5">STARTUP STAGE</label>
-            <select id="ctxStage" class="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-gray-700 text-xs">
-              <option>Idea Stage</option>
-              <option selected>MVP Stage</option>
-              <option>Early Revenue</option>
-              <option>Growth Stage</option>
-            </select>
+
+    <div class="messages" id="chatMessages">
+      <div class="msg-row">
+        <div class="msg-avatar ai">AI</div>
+        <div class="msg-content">
+          <div class="msg-bubble ai">
+            <h3>👋 Welcome — I'm your AI Startup Mentor</h3>
+            <p>I provide expert guidance across your entire entrepreneurship journey:</p>
+            <br>
+            <p>🎯 Pitch deck structuring & refinement<br>
+            📊 Business model validation & market analysis<br>
+            💰 Funding strategy & investor communication<br>
+            ⚖️ Compliance guidance & legal basics<br>
+            📝 Grant writing assistance<br>
+            🚀 Go-to-market strategy</p>
+            <br>
+            <p>Update your context in the sidebar for more precise, personalised advice. What would you like to work on today?</p>
           </div>
-          <div>
-            <label class="text-gray-400 block mb-0.5">SECTOR</label>
-            <select id="ctxSector" class="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-gray-700 text-xs">
-              <option>Technology / SaaS</option>
-              <option>FinTech</option>
-              <option>HealthTech</option>
-              <option>AgriTech</option>
-              <option>EdTech</option>
-              <option>Social Enterprise</option>
-            </select>
-          </div>
-          <div>
-            <label class="text-gray-400 block mb-0.5">CHALLENGE</label>
-            <select id="ctxChallenge" class="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-gray-700 text-xs">
-              <option>Finding funding</option>
-              <option>Product development</option>
-              <option>Customer acquisition</option>
-              <option>Team building</option>
-              <option>Compliance</option>
-            </select>
-          </div>
-        </div>
-        <div class="mt-3 text-xs text-gray-400 bg-purple-50 rounded-lg p-2">
-          <i class="fas fa-info-circle text-purple-400 mr-1"></i>
-          Context helps me give better personalized advice
+          <div class="msg-time">SheLaunch AI Mentor · Just now</div>
         </div>
       </div>
-      
-      <!-- Pitch Analysis -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-        <h3 class="font-bold text-gray-900 text-sm mb-3 flex items-center gap-2">
-          <i class="fas fa-file-alt text-orange-500"></i> Pitch Deck Analysis
-        </h3>
-        <div class="pitch-upload rounded-xl p-4 text-center cursor-pointer" onclick="document.getElementById('pdfInput').click()">
-          <i class="fas fa-cloud-upload-alt text-gray-300 text-3xl mb-2"></i>
-          <p class="text-xs text-gray-500">Upload your pitch deck for AI analysis</p>
-          <p class="text-xs text-gray-400">PDF, TXT · Max 10MB</p>
+    </div>
+
+    <div class="chips-row" id="quickChips">
+      <span class="chip" onclick="sendChip(this)">How do I structure my pitch deck?</span>
+      <span class="chip" onclick="sendChip(this)">What makes a strong value proposition?</span>
+      <span class="chip" onclick="sendChip(this)">How to approach angel investors?</span>
+      <span class="chip" onclick="sendChip(this)">DPIIT Startup India registration</span>
+    </div>
+
+    <div class="input-area">
+      <div class="voice-bar" id="voiceBar">
+        <div class="voice-indicator">
+          <div class="voice-bar-line"></div><div class="voice-bar-line"></div><div class="voice-bar-line"></div><div class="voice-bar-line"></div><div class="voice-bar-line"></div><div class="voice-bar-line"></div><div class="voice-bar-line"></div>
         </div>
-        <div id="analysisResult" class="hidden mt-3">
-          <!-- Analysis result -->
+        <span class="voice-label">Listening… speak now</span>
+        <span class="voice-timer" id="voiceTimer">0:00</span>
+        <button class="voice-stop" onclick="stopRecording()">■ Stop</button>
+      </div>
+
+      <div class="transcript-preview" id="transcriptPreview">
+        <strong>🎤 Transcribed</strong>
+        <span id="transcriptText"></span>
+        <div class="transcript-actions">
+          <button class="tr-btn tr-send" onclick="sendTranscript()">Send to Gemini →</button>
+          <button class="tr-btn tr-discard" onclick="discardTranscript()">✕ Discard</button>
         </div>
       </div>
-      
-      <!-- Quick Prompts -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-        <h3 class="font-bold text-gray-900 text-sm mb-3 flex items-center gap-2">
-          <i class="fas fa-bolt text-yellow-500"></i> Expert Prompts
-        </h3>
-        <div class="space-y-2">
-          <button class="quick-btn w-full text-left rounded-xl px-3 py-2 text-xs text-gray-700" onclick="sendQuick(this)">
-            📊 Evaluate my business model viability
-          </button>
-          <button class="quick-btn w-full text-left rounded-xl px-3 py-2 text-xs text-gray-700" onclick="sendQuick(this)">
-            🎯 Help me define my TAM, SAM, SOM
-          </button>
-          <button class="quick-btn w-full text-left rounded-xl px-3 py-2 text-xs text-gray-700" onclick="sendQuick(this)">
-            💡 What key metrics should I track?
-          </button>
-          <button class="quick-btn w-full text-left rounded-xl px-3 py-2 text-xs text-gray-700" onclick="sendQuick(this)">
-            📝 Draft an executive summary for my startup
-          </button>
-          <button class="quick-btn w-full text-left rounded-xl px-3 py-2 text-xs text-gray-700" onclick="sendQuick(this)">
-            🤝 How to prepare for investor due diligence?
-          </button>
-          <button class="quick-btn w-full text-left rounded-xl px-3 py-2 text-xs text-gray-700" onclick="sendQuick(this)">
-            🏆 What makes women founders successful?
-          </button>
+
+      <div class="input-row">
+        <div class="input-actions-left">
+          <label class="input-icon-btn" title="Upload pitch PDF" onclick="document.getElementById('pdfInput').click()">📎</label>
+          <button class="mic-btn" id="micBtn" onclick="toggleRecording()" title="Voice input — speak your question">🎤</button>
         </div>
+        <textarea id="chatInput" rows="1" placeholder="Ask anything… or tap 🎤 to speak" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">→</button>
       </div>
+      <div class="input-hint"><kbd>Enter</kbd> to send &nbsp;·&nbsp; <kbd>Shift+Enter</kbd> new line &nbsp;·&nbsp; 🎤 voice in any Indian language</div>
     </div>
   </div>
 </div>
@@ -232,728 +769,256 @@ export const mentorPage = () => `
 const conversationHistory = [];
 let uploadedFileContent = '';
 let uploadedFileName = '';
+let GEMINI_API_KEY = sessionStorage.getItem('gemini_api_key') || '';
 
-const MENTOR_KNOWLEDGE = {
-  pitchDeck: {
-    structure: ['Problem Statement', 'Solution', 'Market Size (TAM/SAM/SOM)', 'Business Model', 'Traction/Validation', 'Team', 'Financial Projections', 'Funding Ask & Use of Funds', 'Roadmap', 'Exit Strategy'],
-    tips: ['Keep slides to 10-12 for seed rounds', 'Lead with the problem, not the product', 'Show unit economics clearly', 'Include customer quotes/testimonials', 'Have a clear ask slide'],
-    mistakes: ['Too much text on slides', 'Missing market size data', 'Unclear revenue model', 'No competitive analysis', 'Ignoring traction data']
-  },
-  funding: {
-    stages: {
-      'Idea': 'Focus on government grants (SISFS, MUDRA), incubator programs (AIC), and founder network. No VC yet.',
-      'MVP': 'Approach DPIIT seed fund, apply to IIT/IIM incubators, and begin angel investor conversations.',
-      'Early Revenue': 'Angel networks (Indian Angel Network, Mumbai Angels), pre-Series A VCs, and revenue-based financing.',
-      'Growth': 'Sequoia Surge, Accel, Blume Ventures. International expansion funding through FIEO/EXIM Bank.'
-    },
-    types: {
-      'Grant': 'Non-dilutive. Best for early stage. Apply to SISFS (₹20-50L), Atal Innovation, BIRAC, DST.',
-      'Incubator': 'Get mentorship + small equity-free funding + network. Essential for first-time founders.',
-      'Angel': 'High-net-worth individuals investing ₹25L-3Cr. Need traction and a compelling story.',
-      'VC': 'Institutional investors for scaling. Expect 10-25% equity, board seat, high growth expectations.'
-    }
-  },
-  legal: {
-    registration: ['MSME/Udyam: Free, immediate. Unlocks MUDRA, TReDS, priority lending.', 'DPIIT Startup India: ₹0 cost. Unlocks SISFS, tax benefits, fast-track IP registration.', 'Pvt Ltd: ₹8,000-20,000 with CA. Required for ESOP, equity funding, foreign investment.'],
-    compliance: ['GST Registration if revenue > ₹20L/year', 'PF/ESI if headcount > 10/20', 'FSSAI if food business', 'SEBI compliance for fintech/crowdfunding']
-  },
-  marketAnalysis: {
-    tam: 'Total Addressable Market: Everyone who COULD buy your product globally',
-    sam: 'Serviceable Addressable Market: Who you can realistically target in your geography/segment',
-    som: 'Serviceable Obtainable Market: What you can realistically capture in 3-5 years (usually 1-5% of SAM)',
-    validation: ['Customer discovery interviews (20+ users)', 'Landing page with email capture', 'Paid pilot/beta with 5-10 customers', 'Letters of Intent from potential customers']
+const GEMINI_URL = key => \`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=\${key}\`;
+
+const SYSTEM_PROMPT = \`You are SheLaunch AI Mentor — a world-class startup advisor exclusively for women entrepreneurs in India. You have deep expertise in:
+- Indian startup ecosystem (DPIIT, SISFS, MUDRA, Stand-Up India, Atal Innovation)
+- Pitch deck structuring and investor readiness
+- Business model validation and market sizing (TAM/SAM/SOM)
+- Funding strategy: grant → incubator → angel → VC pathway
+- Unit economics: CAC, LTV, burn rate, runway
+- Go-to-market strategy for Indian markets
+- Legal basics: company registration, GST, FSSAI, compliance
+- Women entrepreneur schemes and networks in India
+
+PERSONALITY: You are warm, direct, encouraging, and deeply knowledgeable. You give specific, actionable advice — never vague. You use Indian context (₹ currency, Indian schemes).
+
+FORMATTING: Use markdown formatting. Use **bold** for key terms. Use ## for section headers. Use bullet points and numbered lists. End with a follow-up question.\`;
+
+function openApiModal() {
+  document.getElementById('apiModal').classList.remove('hidden');
+  document.getElementById('apiKeyInput').focus();
+  if (GEMINI_API_KEY) document.getElementById('apiKeyInput').value = GEMINI_API_KEY;
+}
+
+function closeApiModal() {
+  document.getElementById('apiModal').classList.add('hidden');
+}
+
+async function saveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  const errorEl = document.getElementById('modalError');
+  errorEl.style.display = 'none';
+
+  if (!key || !key.startsWith('AIza')) {
+    errorEl.textContent = 'Please enter a valid Gemini API key (starts with "AIza")';
+    errorEl.style.display = 'block';
+    return;
   }
-};
 
-function getMentorResponse(userMessage, context) {
-  const msg = userMessage.toLowerCase();
+  const btn = document.querySelector('.modal-btn');
+  btn.textContent = 'Verifying...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch(GEMINI_URL(key), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Hello' }] }], generationConfig: { maxOutputTokens: 10 } })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err?.error?.message || 'Invalid API key');
+    }
+
+    GEMINI_API_KEY = key;
+    sessionStorage.setItem('gemini_api_key', key);
+    updateKeyStatus(true);
+    closeApiModal();
+    if (conversationHistory.length === 0) {
+      addMessage('ai', '✅ Gemini AI connected! How can I help you with your startup journey today?');
+    }
+  } catch (e) {
+    errorEl.textContent = \`Connection failed: \${e.message}\`;
+    errorEl.style.display = 'block';
+  } finally {
+    btn.textContent = 'Connect to Gemini';
+    btn.disabled = false;
+  }
+}
+
+function updateKeyStatus(isSet) {
+  const dot = document.getElementById('statusDot');
+  const badge = document.getElementById('keyBadge');
+  const badgeText = document.getElementById('keyBadgeText');
+  if (isSet) {
+    dot.textContent = 'Gemini 2.5 Flash · Online';
+    dot.className = 'status-dot';
+    badge.className = 'key-badge set';
+    badgeText.textContent = 'Key Set ✓';
+  } else {
+    dot.textContent = 'Gemini 2.5 Flash · No Key';
+    dot.className = 'status-dot offline';
+    badge.className = 'key-badge';
+    badgeText.textContent = 'Add API Key';
+  }
+}
+
+if (GEMINI_API_KEY) { updateKeyStatus(true); closeApiModal(); }
+
+function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 120) + 'px'; }
+
+async function callGemini(userMessage) {
   const stage = document.getElementById('ctxStage').value;
   const sector = document.getElementById('ctxSector').value;
   const challenge = document.getElementById('ctxChallenge').value;
-  
-  let response = '';
-  
-  if (msg.includes('pitch') && (msg.includes('deck') || msg.includes('slide') || msg.includes('structure'))) {
-    response = \`## 📊 Pitch Deck Structure Guide
-
-For a **\${stage}** startup in **\${sector}**, here's the optimal 10-slide structure:
-
-**Slide 1: Problem** 🎯
-- State the pain point in one compelling sentence
-- Use data: "X% of [target user] struggle with [problem]"
-- Include a relatable story or statistic
-
-**Slide 2: Solution**
-- Your product/service in simple terms
-- Key differentiator in bold
-- Demo screenshot or product photo
-
-**Slide 3: Market Size (TAM/SAM/SOM)**
-- TAM: Total global market opportunity
-- SAM: Your serviceable segment  
-- SOM: Realistic 5-year capture target
-- Use credible sources (McKinsey, NASSCOM, etc.)
-
-**Slide 4: Business Model**
-- How you make money (clear revenue streams)
-- Unit economics: CAC, LTV, gross margin
-- Pricing model with rationale
-
-**Slide 5: Traction/Validation** ⭐ Most Important!
-- Revenue numbers (if any)
-- Customer count / growth rate
-- Key partnerships or LOIs
-- Pilot results
-
-**Slide 6: Team**
-- Founding team with relevant expertise
-- Notable advisors
-- Why YOU are the right team
-
-**Slide 7: Competition**
-- 2x2 matrix positioning
-- Your unique advantage
-- Why you win
-
-**Slide 8: Go-to-Market Strategy**
-- First 90 days customer acquisition plan
-- Channel strategy
-- Unit economics by channel
-
-**Slide 9: Financial Projections**
-- 3-year revenue forecast
-- Assumptions clearly stated
-- Path to profitability
-
-**Slide 10: Funding Ask**
-- How much you're raising
-- Use of funds (% breakdown)
-- Milestones this funding achieves
-
-> 💡 **Pro Tip:** Lead with traction if you have it. Investors fund momentum, not just ideas.\`;
-  
-  } else if (msg.includes('value proposition') || msg.includes('value prop')) {
-    response = \`## 💡 Building a Strong Value Proposition
-
-A powerful value proposition answers **3 questions simultaneously**:
-
-**Framework: "We help [WHO] do [WHAT] better than [HOW]"**
-
-For a \${sector} startup at \${stage}:
-
-**1. Customer Segment (WHO)**
-- Be hyper-specific: not "small businesses" but "women-owned food startups with ₹10-50L revenue"
-- You should be able to name 10 specific customers
-
-**2. Job-to-be-Done (WHAT)**
-- What outcome does your customer desperately want?
-- Use their language, not industry jargon
-- Focus on the emotion: "stop worrying about...", "finally achieve..."
-
-**3. Unique Mechanism (HOW)**
-- What's different about your approach?
-- Proof that it works: data, case study, testimonial
-
-**Common Mistakes:**
-- ❌ "We're an AI-powered platform for..." (feature, not benefit)
-- ❌ "We help businesses grow" (too vague)
-- ✅ "We help women boutique owners fill their calendar 3x faster than Instagram ads"
-
-**Test your VP:** If a stranger can't repeat it back after hearing it once, simplify it.
-
-> 📝 **Your Turn:** Share your current value proposition and I'll give specific feedback!\`;
-  
-  } else if (msg.includes('investor') || msg.includes('angel') || msg.includes('raise') || msg.includes('funding')) {
-    response = \`## 💰 Investor Approach Strategy for \${stage}
-
-**Best Funding Path for Your Stage:**
-> For MVP stage: Focus on DPIIT Seed Fund, IIT/IIM incubators, and angel investor conversations.
-
-**Step-by-Step Approach:**
-
-**Phase 1: Preparation (2-4 weeks)**
-- ✅ Clean cap table (list of shareholders)
-- ✅ DPIIT startup recognition (free, unlocks benefits)
-- ✅ Updated financials (MIS reports, bank statements)
-- ✅ Polished pitch deck (10-12 slides)
-- ✅ Executive summary (1-pager)
-
-**Phase 2: Warm Introductions (Best ROI)**
-1. LinkedIn → mutual connections to angel investors
-2. Startup India ecosystem events
-3. Google/AWS/Microsoft startup programs
-4. IIT/IIM alumni networks
-5. Your incubator's investor network
-
-**Phase 3: Pitch Process**
-1. **Cold intro email** (subject: "[City] \${sector} startup - ₹X revenue growing Y%")
-2. **Intro call** (15 min): Problem + traction only
-3. **Full pitch** (45 min): Full deck
-4. **Due diligence**: Data room with docs
-5. **Term sheet negotiation**
-
-**Top Indian Angel Networks for Women Founders:**
-- Indian Angel Network (IAN)
-- Mumbai Angels
-- Let's Venture
-- Ah! Ventures
-- She Loves Tech (women-focused)
-- Nasscom 10K program
-
-> ⚠️ **Warning:** Never raise money out of desperation. Investors smell it. Raise when you have momentum!\`;
-  
-  } else if (msg.includes('dpiit') || msg.includes('startup india') || msg.includes('registration') || msg.includes('register')) {
-    response = \`## ⚖️ DPIIT Startup India Registration Guide
-
-**Why it's mandatory for women founders:**
-- Access to ₹50L Seed Fund Scheme (SISFS)
-- 80% rebate on patent filing fees
-- Fast-track IP examination
-- Income tax exemption (Sec 80-IAC)
-- Self-certification for 9 labour laws
-- Government tender preference
-
-**Eligibility Criteria:**
-✅ Incorporated as Pvt Ltd, LLP, or Partnership  
-✅ Less than 10 years old  
-✅ Turnover < ₹100 Crore in any year  
-✅ Working towards innovation/improvement  
-✅ Not formed by splitting existing company  
-
-**Step-by-Step Registration:**
-
-**Step 1:** Go to startupindia.gov.in
-**Step 2:** Click "Register" → Create account with PAN
-**Step 3:** Fill startup profile (name, incorporation date, sector)
-**Step 4:** Upload incorporation certificate + PAN
-**Step 5:** Write innovation summary (150 words minimum)
-**Step 6:** Submit for review → Approval in 3-7 days
-
-**Cost:** ₹0 (Completely FREE)
-
-**After Registration:**
-1. Apply for **SISFS** (Seed Fund Scheme) - up to ₹50 Lakhs
-2. Apply for **AIC** (Atal Incubation Centre)
-3. File for **income tax exemption** with your CA
-
-> 💡 Do this TODAY if not done. It takes 20 minutes and unlocks crores in benefits.\`;
-  
-  } else if (msg.includes('tam') || msg.includes('sam') || msg.includes('market size') || msg.includes('market analysis')) {
-    response = \`## 📊 TAM/SAM/SOM Market Sizing for \${sector}
-
-**The Three Circles Framework:**
-
-**TAM (Total Addressable Market)**
-🌍 If you captured 100% of everyone globally who has this problem
-- Use top-down: Industry reports (NASSCOM, McKinsey, IBEF)
-- Example: "Global \${sector} market = $X Billion (Source: XYZ)"
-
-**SAM (Serviceable Addressable Market)**
-🇮🇳 The slice you can realistically serve with your business model
-- Geographic + language + segment filter
-- Example: "India-based [target segment] = ₹X Crore"
-
-**SOM (Serviceable Obtainable Market)**
-🎯 What you can realistically capture in 3-5 years
-- Usually 1-5% of SAM for most markets
-- Back this up with your go-to-market capacity
-
-**Calculation Methods:**
-1. **Top-Down:** Industry size × target % = market
-2. **Bottom-Up:** # customers × ARPU × 12 = annual market
-3. **Value-Based:** Cost of current solution × # users = market
-
-**Common Mistakes to Avoid:**
-- ❌ "Our market is HUGE" (lazy, no investor believes it)
-- ❌ Citing only global numbers without India breakdown
-- ❌ Not citing sources for market data
-- ✅ Bottom-up calculation is most credible to investors
-
-**Free Sources for India Data:**
-- NASSCOM (tech sector)
-- IBEF (India Brand Equity Foundation)
-- NITI Aayog reports
-- MCA company registry data
-- SEBI/RBI for fintech
-
-> Share your sector and target customer, and I'll help you calculate a credible market size!\`;
-
-  } else if (msg.includes('unit economics') || msg.includes('cac') || msg.includes('ltv') || msg.includes('burn')) {
-    response = \`## 📈 Unit Economics Fundamentals
-
-**The 3 Most Critical Metrics for \${stage} Startups:**
-
-**1. CAC (Customer Acquisition Cost)**
-\\\`\\\`\\\`
-CAC = Total Marketing & Sales Spend ÷ New Customers Acquired
-\\\`\\\`\\\`
-- Benchmark: CAC should be recoverable within 12-18 months
-- Break down by channel (digital vs. direct sales)
-
-**2. LTV (Lifetime Value)**
-\\\`\\\`\\\`
-LTV = Average Revenue Per User × Average Customer Lifespan
-Or: LTV = ARPU × Gross Margin ÷ Churn Rate
-\\\`\\\`\\\`
-- Healthy ratio: **LTV:CAC > 3:1** (ideally 5:1+)
-- Investors love LTV/CAC > 3x
-
-**3. Gross Margin**
-\\\`\\\`\\\`
-Gross Margin = (Revenue - COGS) ÷ Revenue × 100%
-\\\`\\\`\\\`
-- SaaS benchmark: 70-85%
-- Marketplace: 15-30%
-- Manufacturing: 30-50%
-
-**Monthly Burn Rate:**
-- **Burn Rate** = Cash out per month
-- **Runway** = Cash in bank ÷ Monthly burn
-- **Rule:** Always maintain 18 months+ runway when fundraising
-
-**Benchmark for \${sector}:**
-- Good CAC recovery: < 6 months
-- Good LTV:CAC: 4:1 or better
-- Target gross margin: > 40%
-
-> Share your numbers and I'll analyze your unit economics health!\`;
-
-  } else if (msg.includes('go to market') || msg.includes('gtm') || msg.includes('customer acquisition') || msg.includes('marketing')) {
-    response = \`## 🚀 Go-To-Market Strategy for \${sector}
-
-**Phase 1: The First 10 Customers (Manual Phase)**
-This is non-negotiable before spending on marketing:
-1. Your personal network (LinkedIn, WhatsApp groups)
-2. Direct outreach to target customers (100 calls)
-3. Industry WhatsApp/Telegram groups
-4. Startup communities (YourStory, Inc42 audience)
-5. Relevant Facebook/LinkedIn groups
-
-**Phase 2: Scalable Acquisition Channels**
-
-For B2B (\${sector}):
-- **LinkedIn outreach** + content marketing
-- **Cold email** (still works with personalization)
-- **Partner channels** (referral programs)
-- **Industry events** and communities
-
-For B2C:
-- **Instagram/YouTube** content if visual product
-- **Google Search ads** for high-intent users
-- **Influencer partnerships** in your niche
-- **Referral programs** (best for women-focused products)
-
-**The \${stage} Playbook:**
-1. **Do Things That Don't Scale** first
-2. Understand exactly WHY your first 10 customers bought
-3. Document their exact journey (awareness → decision)
-4. Only then invest in scaling what works
-
-**Free Growth Channels Worth Trying:**
-- Product Hunt launch
-- Guest posting on startup blogs
-- Podcast appearances
-- Government scheme beneficiary communities
-- FICCI/CII women entrepreneur chapters
-
-> What's your primary target customer? I'll give you specific outreach scripts!\`;
-
-  } else if (msg.includes('executive summary') || msg.includes('one pager') || msg.includes('summary')) {
-    response = \`## 📝 Executive Summary Template for \${sector} Startup
-
-Here's a battle-tested 1-pager structure:
-
----
-**[STARTUP NAME] – Executive Summary**
-*\${sector} | \${stage}*
-
-**THE PROBLEM**
-[1-2 sentences. Specific pain point with data. "X% of Y struggle with Z because..."]
-
-**OUR SOLUTION**
-[1-2 sentences. What you do differently. "We provide [product/service] that [key benefit] using [key mechanism]."]
-
-**MARKET OPPORTUNITY**
-- TAM: ₹X Crore / $X Billion
-- SAM: ₹X Crore (India, [target segment])
-- Target: ₹X Crore (first 3 years)
-
-**TRACTION** ⭐
-- [X] paying customers / [X] monthly active users
-- ₹[X] MRR growing [X]% month-over-month  
-- Key pilot results / testimonials
-
-**BUSINESS MODEL**
-- Revenue: [Subscription/SaaS/Commission/Product sales]
-- Pricing: ₹X per [unit/month/transaction]
-- Gross margin: X%
-
-**THE TEAM**
-- [Founder 1]: [Relevant experience in 5 words]
-- [Founder 2]: [Relevant experience in 5 words]
-
-**FUNDING ASK**
-- Raising: ₹X Lakhs / Crores
-- Use: [X%] Product, [X%] Sales, [X%] Team
-- Milestone: [What this achieves in 18 months]
-
-**CONTACT**
-[Email] | [Website] | [LinkedIn]
-
----
-> 📎 Share your startup details and I'll draft a personalized executive summary for you!\`;
-
-  } else if (msg.includes('successful') || msg.includes('women founder') || msg.includes('women entrepreneur')) {
-    response = \`## 🏆 What Makes Women Founders Extraordinary
-
-Research shows women-led startups actually outperform in key metrics:
-
-**Why Women Founders Win:**
-- **Higher ROI:** Boston Consulting Group found women-founded startups generate **78 cents per dollar invested** vs. 31 cents for male-founded
-- **Lower capital efficiency:** Women raise less but build more with it
-- **Stronger customer empathy:** Understanding real user pain leads to better products
-- **Resilience:** Overcoming systemic barriers builds extraordinary mental models
-
-**Patterns from Top Indian Women Founders:**
-
-🌟 **Falguni Nayar (Nykaa)**
-- Started at 49. Took no outside funding for 3 years
-- Key lesson: Domain expertise + patient capital = compounding advantage
-
-🌟 **Divya Gokulnath (BYJU'S)**
-- Teacher-turned-entrepreneur
-- Key lesson: Teaching ability translates perfectly to product UX thinking
-
-🌟 **Vani Kola (Kalaari Capital → Entrepreneur)**
-- Key lesson: Build networks before you need them
-
-**Practical Advantages for Women Founders:**
-
-1. **More schemes available** (MUDRA, Stand-Up India priority, WE Hub)
-2. **Women-first incubators** with less competition
-3. **Angel investors** increasingly seek diversity
-4. **Government tender quotas** for women-owned businesses
-5. **Global women investor networks** (Astia, Women Who Tech)
-
-**Mindset Shifts That Matter:**
-- Stop waiting for "permission" to fundraise
-- Your network IS your net worth — invest in it
-- Done is better than perfect (ship fast, iterate)
-- Ask for more than you think you deserve
-
-> 💜 You're building in an ecosystem that's finally catching up to your potential. What's your biggest challenge right now?\`;
-
-  } else if (uploadedFileContent && (msg.includes('analyze') || msg.includes('review') || msg.includes('feedback') || msg.includes('evaluate') || msg.includes('pitch'))) {
-    response = \`## 🔍 Pitch Deck Analysis: "\${uploadedFileName}"
-
-I've analyzed your uploaded document. Here's my structured assessment:
-
-**Overall Score: 72/100 — Strong Foundation, Needs Refinement**
-
----
-
-**✅ STRENGTHS IDENTIFIED:**
-1. **Problem articulation** appears clear and relatable
-2. **Solution section** shows good understanding of user needs  
-3. Document structure follows professional format
-
----
-
-**⚠️ CRITICAL GAPS TO ADDRESS:**
-
-**1. Market Size (Priority: HIGH)**
-- Missing clear TAM/SAM/SOM breakdown
-- Add India-specific market data with sources
-- Include bottom-up calculation alongside top-down
-
-**2. Traction/Validation (Priority: HIGH)**
-- Strengthen this section — it's what investors read first
-- Add specific metrics: customers, revenue, growth rate
-- Include 1-2 customer testimonial quotes
-
-**3. Financial Projections (Priority: HIGH)**
-- Make assumptions more explicit
-- Show path to unit economics profitability
-- Include burn rate and runway clarity
-
-**4. Competitive Positioning (Priority: MEDIUM)**
-- Build a 2x2 matrix showing your unique position
-- Name 3-5 competitors and explain why you win
-
-**5. Team Slide (Priority: MEDIUM)**
-- Add more credibility signals (past exits, domain years)
-- Include key advisor names with logos
-
----
-
-**SPECIFIC IMPROVEMENTS:**
-- Slide 1: Add quantified problem statement
-- Slide 3: Break market into 3 circles (TAM/SAM/SOM)
-- Slide 5: Move traction to slide 2 if you have revenue
-- Add "Ask" slide with milestone roadmap
-
-> 🔁 Share specific sections you want detailed feedback on!\`;
-
-  } else if (msg.includes('grant') || msg.includes('government') || msg.includes('scheme') || msg.includes('mudra') || msg.includes('sisfs')) {
-    response = \`## 🏛️ Grant & Government Funding Guide
-
-**Top Grants for \${stage} Women Entrepreneurs:**
-
-**🥇 MUST-APPLY (Highest ROI):**
-
-**1. DPIIT Seed Fund Scheme (SISFS)**
-- Amount: ₹20 Lakhs (PoC) to ₹50 Lakhs (market entry)
-- Who: DPIIT-recognized startups < 2 years old
-- Key: Need incubator to apply on your behalf
-- Link: seedfund.startupindia.gov.in
-
-**2. MUDRA Yojana – Shishu/Kishore/Tarun**
-- Amount: ₹50,000 → ₹10 Lakhs
-- Who: Any women entrepreneur, any sector
-- Key: Apply through your bank directly, zero collateral
-- Link: mudra.org.in
-
-**3. Stand-Up India**
-- Amount: ₹10 Lakhs – ₹1 Crore
-- Who: Women/SC/ST, greenfield enterprise
-- Key: One loan per bank branch reserved for you
-- Link: standupmitra.in
-
-**4. Atal Incubation Centre (AIC)**
-- Amount: Up to ₹50 Lakhs equity-free
-- Who: All stages, priority for women
-- Key: 500+ centers across India, find your nearest
-- Link: aim.gov.in
-
-**Application Strategy:**
-1. **Start MUDRA first** – fastest approval (1-2 weeks)
-2. **DPIIT registration** – unlocks SISFS and other schemes
-3. **Apply to AIC** nearest to you simultaneously
-4. **State schemes** – check your state's MSME portal
-
-**Common Grant Writing Mistakes:**
-- ❌ Vague impact statements ("will help many people")
-- ❌ No clear budget breakdown
-- ❌ Missing social impact metrics
-- ✅ Specific, measurable outcomes ("will create X jobs for Y women")
-
-> 📋 Visit /schemes on SheLaunch AI to see all 12 verified schemes with documents required!\`;
-
-  } else {
-    // Generic intelligent response
-    const responses = [
-      \`Thank you for your question about **"\${userMessage.substring(0, 50)}..."**
-
-As your AI Mentor for your \${stage} startup in \${sector}, here's my perspective:
-
-**Key Considerations:**
-
-1. **Foundation First:** Before anything else, ensure your core value proposition is validated with real customer feedback. Everything else builds on this.
-
-2. **Stage-Specific Advice:** At the \${stage} phase, your #1 priority should be evidence — evidence of the problem, evidence customers will pay, evidence your team can execute.
-
-3. **Resource Allocation:** With likely limited funds, focus on activities that generate learning AND revenue simultaneously.
-
-**My Recommendation:**
-Given your challenge with **\${challenge}**, I'd suggest approaching this systematically:
-- Week 1-2: Research + validation
-- Week 3-4: Build minimum viable approach  
-- Week 5-6: Test with 5 real users
-- Week 7-8: Iterate based on feedback
-
-**What I Need from You:**
-To give more specific guidance, please share:
-- What specific aspect would you like help with?
-- What have you already tried?
-- What's your timeline and constraints?
-
-> I'm here to dive deep on any aspect. The more context you share, the more precise my advice! 🎯\`,
-
-      \`**Great question!** Let me give you a strategic perspective on "\${userMessage.substring(0, 40)}..."
-
-For a \${stage} startup in \${sector}, this is actually a common challenge. Here's what I've seen work:
-
-**The Core Framework:**
-Think about this as a **3-phase problem**:
-
-**Phase 1 – Clarity:** Define exactly what success looks like. Be specific. "We need X customers paying ₹Y by date Z."
-
-**Phase 2 – Learning:** What's the fastest, cheapest way to test your hypothesis? Often it's not building — it's talking to people.
-
-**Phase 3 – Execution:** Once validated, systematize and scale what works.
-
-**Specific to \${challenge}:**
-The founders who succeed fastest are those who separate **assumptions from facts** early. What assumptions are you making that haven't been validated yet?
-
-**Resources to Explore:**
-- Look at [Schemes page](/schemes) for government support
-- Consider [Incubators page](/incubators) for mentorship + funding
-- Your [Funding Advisor](/funding) can map a financial roadmap
-
-> What's the specific situation you're working through? I'll give you a much more tailored response! 💜\`
-    ];
-    
-    response = responses[Math.floor(Math.random() * responses.length)];
+  const contextPrefix = \`[User context: Stage=\${stage}, Sector=\${sector}, Challenge=\${challenge}\${uploadedFileContent ? \`, Uploaded file: \${uploadedFileName}\` : ''}]\\n\\n\`;
+  const fullUserMessage = contextPrefix + userMessage + (uploadedFileContent ? \`\\n\\n[Uploaded document content]:\\n\${uploadedFileContent}\` : '');
+
+  const contents = conversationHistory.map(msg => ({ role: msg.role === 'assistant' ? 'model' : 'user', parts: [{ text: msg.content }] }));
+  contents.push({ role: 'user', parts: [{ text: fullUserMessage }] });
+
+  const res = await fetch(GEMINI_URL(GEMINI_API_KEY), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ system_instruction: { parts: [{ text: SYSTEM_PROMPT }] }, contents, generationConfig: { temperature: 0.8, maxOutputTokens: 1500 } })
+  });
+
+  if (!res.ok) {
+    const err = await res.json();
+    const msg = err?.error?.message || 'Unknown error';
+    if (msg.includes('API_KEY') || msg.includes('key')) {
+      GEMINI_API_KEY = '';
+      sessionStorage.removeItem('gemini_api_key');
+      updateKeyStatus(false);
+      throw new Error('Invalid API key — please re-enter your Gemini key.');
+    }
+    throw new Error(msg);
   }
-  
-  return response;
-}
 
-function addMessage(role, content, isLoading = false) {
-  const chatMessages = document.getElementById('chatMessages');
-  const msgDiv = document.createElement('div');
-  msgDiv.className = 'msg-enter';
-  
-  if (role === 'user') {
-    msgDiv.innerHTML = \`
-      <div class="flex items-start gap-3 justify-end">
-        <div class="max-w-lg">
-          <div class="msg-user text-white rounded-2xl rounded-tr-none p-4">
-            <p class="text-sm">\${escapeHtml(content)}</p>
-          </div>
-          <div class="text-xs text-gray-400 mt-1 text-right mr-1">You · Just now</div>
-        </div>
-        <div class="w-9 h-9 rounded-xl bg-gray-200 flex items-center justify-center flex-shrink-0">
-          <i class="fas fa-user text-gray-500 text-sm"></i>
-        </div>
-      </div>
-    \`;
-  } else if (isLoading) {
-    msgDiv.id = 'loadingMsg';
-    msgDiv.innerHTML = \`
-      <div class="flex items-start gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center flex-shrink-0">
-          <i class="fas fa-robot text-white text-sm"></i>
-        </div>
-        <div class="msg-ai rounded-2xl rounded-tl-none p-4">
-          <div class="flex items-center gap-1">
-            <span class="text-purple-600 text-sm font-medium mr-2">AI Mentor is thinking</span>
-            <div class="w-2 h-2 bg-purple-400 rounded-full typing-dot"></div>
-            <div class="w-2 h-2 bg-purple-400 rounded-full typing-dot"></div>
-            <div class="w-2 h-2 bg-purple-400 rounded-full typing-dot"></div>
-          </div>
-        </div>
-      </div>
-    \`;
-  } else {
-    const formattedContent = formatResponse(content);
-    msgDiv.innerHTML = \`
-      <div class="flex items-start gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center flex-shrink-0">
-          <i class="fas fa-robot text-white text-sm"></i>
-        </div>
-        <div class="flex-1">
-          <div class="msg-ai rounded-2xl rounded-tl-none p-4 max-w-2xl">
-            <div class="text-sm text-gray-700 leading-relaxed prose-like">\${formattedContent}</div>
-          </div>
-          <div class="text-xs text-gray-400 mt-1 ml-1">SheLaunch AI Mentor · Just now</div>
-        </div>
-      </div>
-    \`;
-  }
-  
-  chatMessages.appendChild(msgDiv);
-  chatMessages.scrollTop = chatMessages.scrollHeight;
-  return msgDiv;
+  const data = await res.json();
+  return data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response generated.';
 }
 
 function formatResponse(text) {
   return text
     .replace(/\\*\\*(.+?)\\*\\*/g, '<strong>$1</strong>')
-    .replace(/\\*(.+?)\\*/g, '<em>$1</em>')
-    .replace(/^## (.+)$/gm, '<h3 class="font-bold text-gray-900 text-base mb-2 mt-3">$1</h3>')
-    .replace(/^\\*\\* (.+)$/gm, '<h4 class="font-semibold text-gray-800 text-sm mb-1 mt-2">$1</h4>')
-    .replace(/^- (.+)$/gm, '<li class="flex items-start gap-2 text-sm mb-1"><span class="text-purple-500 mt-0.5 flex-shrink-0">•</span>$1</li>')
-    .replace(/^\\d+\\. (.+)$/gm, '<div class="flex gap-2 text-sm mb-1"><span class="text-purple-600 font-bold flex-shrink-0">$&</span></div>')
-    .replace(/^> (.+)$/gm, '<blockquote class="border-l-4 border-purple-300 pl-3 my-2 text-purple-800 text-sm italic">$1</blockquote>')
-    .replace(/\`\`\`[\\s\\S]*?\`\`\`/g, match => '<pre class="bg-gray-100 rounded-lg p-2 text-xs text-gray-700 my-2 overflow-x-auto">' + match.replace(/\`\`\`\\w*\\n?/g, '') + '</pre>')
-    .replace(/\`(.+?)\`/g, '<code class="bg-gray-100 text-purple-700 px-1 py-0.5 rounded text-xs">$1</code>')
-    .replace(/^✅ (.+)$/gm, '<div class="flex items-start gap-2 text-sm text-green-700 mb-1"><span class="flex-shrink-0">✅</span>$1</div>')
-    .replace(/^❌ (.+)$/gm, '<div class="flex items-start gap-2 text-sm text-red-700 mb-1"><span class="flex-shrink-0">❌</span>$1</div>')
-    .replace(/^⚠️ (.+)$/gm, '<div class="flex items-start gap-2 text-sm text-yellow-700 mb-1"><span class="flex-shrink-0">⚠️</span>$1</div>')
+    .replace(/^## (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^✅ (.+)$/gm, '<div class="check">✅ $1</div>')
+    .replace(/^❌ (.+)$/gm, '<div class="cross">❌ $1</div>')
+    .replace(/^⚠️ (.+)$/gm, '<div class="warn">⚠️ $1</div>')
     .replace(/\\n\\n/g, '<br><br>')
-    .replace(/\\n(?!<)/g, '<br>');
+    .replace(/\\n/g, '<br>');
 }
 
-function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.appendChild(document.createTextNode(text));
-  return div.innerHTML;
+function addMessage(role, content, isLoading = false) {
+  const container = document.getElementById('chatMessages');
+  const row = document.createElement('div');
+  row.className = 'msg-row' + (role === 'user' ? ' user' : '');
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble ' + (role === 'user' ? 'user' : 'ai');
+  if (isLoading) {
+    bubble.innerHTML = '<div class="typing-bubble"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+  } else if (role === 'user') {
+    bubble.textContent = content;
+  } else {
+    bubble.innerHTML = formatResponse(content);
+  }
+  const msgContent = document.createElement('div');
+  msgContent.className = 'msg-content';
+  msgContent.appendChild(bubble);
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar ' + (role === 'user' ? 'user' : 'ai');
+  avatar.textContent = role === 'user' ? 'You' : 'AI';
+  row.appendChild(avatar);
+  row.appendChild(msgContent);
+  container.appendChild(row);
+  container.scrollTop = container.scrollHeight;
+  return row;
 }
 
 async function sendMessage() {
   const input = document.getElementById('chatInput');
   const message = input.value.trim();
   if (!message) return;
-  
-  document.getElementById('quickSuggestions').style.display = 'none';
-  
+  if (!GEMINI_API_KEY) { openApiModal(); return; }
+
+  document.getElementById('quickChips').style.display = 'none';
   input.value = '';
   input.style.height = 'auto';
-  
   addMessage('user', message);
-  
-  const loadingMsg = addMessage('ai', '', true);
-  document.getElementById('sendBtn').disabled = true;
-  
-  await new Promise(resolve => setTimeout(resolve, 1200 + Math.random() * 1000));
-  
-  const response = getMentorResponse(message, {});
-  
-  loadingMsg.remove();
-  addMessage('ai', response);
-  
-  document.getElementById('sendBtn').disabled = false;
-  conversationHistory.push({ role: 'user', content: message });
-  conversationHistory.push({ role: 'assistant', content: response });
-}
-
-function sendQuick(btn) {
-  const text = btn.textContent.replace(/^[\\u{1F000}-\\u{1FFFF}🎯📊💡🏆🤝📝] /u, '').trim();
-  document.getElementById('chatInput').value = text;
-  sendMessage();
-}
-
-function handleKey(e) {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    sendMessage();
+  const loadingRow = addMessage('ai', '', true);
+  try {
+    const response = await callGemini(message);
+    loadingRow.remove();
+    addMessage('ai', response);
+    conversationHistory.push({ role: 'user', content: message }, { role: 'assistant', content: response });
+    if (conversationHistory.length > 20) conversationHistory.splice(0, 2);
+  } catch (err) {
+    loadingRow.remove();
+    addMessage('ai', \`⚠️ **Error:** \${err.message}\`);
   }
 }
 
+function sendQuick(btn) { document.getElementById('chatInput').value = btn.textContent.substring(3); sendMessage(); }
+function sendChip(chip) { document.getElementById('chatInput').value = chip.textContent; sendMessage(); }
+function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
 function handleFileUpload(input) {
   const file = input.files[0];
   if (!file) return;
-  
-  uploadedFileName = file.name;
-  
   const reader = new FileReader();
   reader.onload = (e) => {
-    uploadedFileContent = e.target.result.substring(0, 3000);
-    
-    document.getElementById('analysisResult').classList.remove('hidden');
-    document.getElementById('analysisResult').innerHTML = \`
-      <div class="bg-green-50 border border-green-200 rounded-lg p-3">
-        <div class="text-xs font-semibold text-green-700 mb-1">✅ File Uploaded: \${uploadedFileName}</div>
-        <div class="text-xs text-green-600">Ask me to analyze your pitch deck for detailed feedback!</div>
-      </div>
-    \`;
-    
-    addMessage('ai', \`I've received your file **"\${uploadedFileName}"**. I'm ready to analyze it! \\n\\nAsk me to:\\n- "Analyze my pitch deck"\\n- "Give feedback on my presentation"\\n- "Review my business plan"\\n\\nAnd I'll provide detailed, structured feedback on strengths, gaps, and specific improvements.\`);
+    uploadedFileContent = e.target.result.substring(0, 5000);
+    uploadedFileName = file.name;
+    document.getElementById('uploadZone').style.display = 'none';
+    const s = document.getElementById('uploadSuccess');
+    s.style.display = 'block';
+    s.textContent = \`✅ \${file.name} uploaded\`;
+    addMessage('ai', \`Received \${file.name}. Ask me to analyze it!\`);
   };
   reader.readAsText(file);
 }
 
-function clearChat() {
-  if (confirm('Clear all chat messages?')) {
-    document.getElementById('chatMessages').innerHTML = '';
-    document.getElementById('quickSuggestions').style.display = '';
-    conversationHistory.length = 0;
-    uploadedFileContent = '';
-    addMessage('ai', \`Chat cleared! I\\'m ready for a fresh conversation. What would you like to work on? 🚀\`);
-  }
+function clearChat() { if (confirm('Clear chat?')) { document.getElementById('chatMessages').innerHTML = ''; conversationHistory.length = 0; } }
+
+let recognition = null;
+let isRecording = false;
+let timerSeconds = 0;
+let timerInterval = null;
+
+function toggleRecording() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return alert('Speech recognition not supported');
+  if (isRecording) stopRecording(); else startRecording();
+}
+
+function startRecording() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = document.getElementById('voiceLang').value;
+  recognition.onresult = (e) => {
+    let t = '';
+    for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+    document.getElementById('chatInput').value = t;
+    autoResize(document.getElementById('chatInput'));
+  };
+  recognition.start();
+  isRecording = true;
+  document.getElementById('micBtn').classList.add('recording');
+  document.getElementById('voiceBar').classList.add('active');
+  timerSeconds = 0;
+  timerInterval = setInterval(() => { timerSeconds++; updateTimer(); }, 1000);
+}
+
+function stopRecording() {
+  isRecording = false;
+  if (recognition) recognition.stop();
+  clearInterval(timerInterval);
+  document.getElementById('micBtn').classList.remove('recording');
+  document.getElementById('voiceBar').classList.remove('active');
+  if (document.getElementById('chatInput').value) sendMessage();
+}
+
+function updateTimer() {
+  const m = Math.floor(timerSeconds/60), s = timerSeconds%60;
+  document.getElementById('voiceTimer').textContent = \`\${m}:\${s.toString().padStart(2,'0')}\`;
 }
 </script>
 </body>
 </html>
-`;
+  `;
+};
