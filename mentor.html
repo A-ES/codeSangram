@@ -492,6 +492,102 @@
     50% { opacity: 0.3; }
   }
 
+  /* VOICE RECORDING UI */
+  .mic-btn {
+    width: 30px; height: 30px; border-radius: 6px;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text-dim); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; transition: all 0.2s; flex-shrink: 0;
+  }
+  .mic-btn:hover { border-color: var(--border-accent); color: var(--accent); }
+  .mic-btn.recording {
+    border-color: #ff6b6b; color: #ff6b6b;
+    background: rgba(255,107,107,0.1);
+    animation: micPulse 1s ease-in-out infinite;
+  }
+  @keyframes micPulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(255,107,107,0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(255,107,107,0); }
+  }
+
+  /* Recording overlay bar */
+  .voice-bar {
+    display: none;
+    align-items: center; gap: 12px;
+    background: rgba(255,107,107,0.06);
+    border: 1px solid rgba(255,107,107,0.2);
+    border-radius: 10px; padding: 10px 14px;
+    margin-bottom: 8px;
+  }
+  .voice-bar.active { display: flex; }
+
+  .voice-indicator {
+    display: flex; align-items: center; gap: 3px; flex-shrink: 0;
+  }
+  .voice-bar-line {
+    width: 3px; border-radius: 2px; background: #ff6b6b;
+    animation: voiceWave 0.6s ease-in-out infinite alternate;
+  }
+  .voice-bar-line:nth-child(1) { height: 8px;  animation-delay: 0s; }
+  .voice-bar-line:nth-child(2) { height: 16px; animation-delay: 0.1s; }
+  .voice-bar-line:nth-child(3) { height: 22px; animation-delay: 0.2s; }
+  .voice-bar-line:nth-child(4) { height: 14px; animation-delay: 0.3s; }
+  .voice-bar-line:nth-child(5) { height: 20px; animation-delay: 0.15s; }
+  .voice-bar-line:nth-child(6) { height: 10px; animation-delay: 0.25s; }
+  .voice-bar-line:nth-child(7) { height: 18px; animation-delay: 0.05s; }
+  @keyframes voiceWave {
+    from { transform: scaleY(0.4); opacity: 0.5; }
+    to   { transform: scaleY(1);   opacity: 1; }
+  }
+
+  .voice-label {
+    font-size: 0.75rem; color: #ff8a8a;
+    font-family: 'DM Mono', monospace; flex: 1;
+  }
+  .voice-timer {
+    font-size: 0.72rem; color: #ff6b6b;
+    font-family: 'DM Mono', monospace; letter-spacing: 0.06em;
+  }
+  .voice-stop {
+    background: rgba(255,107,107,0.15); border: 1px solid rgba(255,107,107,0.3);
+    color: #ff8a8a; border-radius: 6px; padding: 4px 10px;
+    font-size: 0.72rem; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .voice-stop:hover { background: rgba(255,107,107,0.25); }
+
+  /* Transcript preview */
+  .transcript-preview {
+    display: none;
+    background: var(--bg-3); border: 1px solid var(--border-accent);
+    border-radius: 8px; padding: 10px 14px; margin-bottom: 8px;
+    font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;
+  }
+  .transcript-preview.visible { display: block; }
+  .transcript-preview strong {
+    font-size: 0.68rem; color: var(--accent);
+    font-family: 'DM Mono', monospace; letter-spacing: 0.08em;
+    text-transform: uppercase; display: block; margin-bottom: 4px;
+  }
+  .transcript-actions {
+    display: flex; gap: 8px; margin-top: 8px;
+  }
+  .tr-btn {
+    font-size: 0.72rem; padding: 3px 10px; border-radius: 5px;
+    cursor: pointer; border: 1px solid; font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .tr-send { background: var(--accent-soft); border-color: var(--border-accent); color: var(--accent); }
+  .tr-send:hover { background: rgba(180,140,255,0.2); }
+  .tr-discard { background: transparent; border-color: var(--border); color: var(--text-dim); }
+  .tr-discard:hover { border-color: rgba(255,107,107,0.4); color: #ff8a8a; }
+
+  /* Language selector in sidebar */
+  .lang-selector {
+    padding: 14px 20px 0;
+  }
+
   /* RESPONSIVE */
   @media (max-width: 900px) {
     .sidebar { display: none; }
@@ -582,6 +678,29 @@
       <div class="ctx-hint">Context shapes advice precision. Update anytime.</div>
     </div>
 
+    <!-- Language -->
+    <div class="sidebar-section">
+      <div class="sidebar-label">Voice Language</div>
+      <div class="ctx-group">
+        <label class="ctx-label">Recognition Language</label>
+        <select id="voiceLang" class="ctx-select">
+          <option value="en-IN">English (India)</option>
+          <option value="hi-IN">हिंदी — Hindi</option>
+          <option value="ta-IN">தமிழ் — Tamil</option>
+          <option value="te-IN">తెలుగు — Telugu</option>
+          <option value="bn-IN">বাংলা — Bengali</option>
+          <option value="mr-IN">मराठी — Marathi</option>
+          <option value="gu-IN">ગુજરાતી — Gujarati</option>
+          <option value="kn-IN">ಕನ್ನಡ — Kannada</option>
+          <option value="ml-IN">മലയാളം — Malayalam</option>
+          <option value="pa-IN">ਪੰਜਾਬੀ — Punjabi</option>
+          <option value="ur-PK">اردو — Urdu</option>
+          <option value="en-US">English (US)</option>
+        </select>
+      </div>
+      <div class="ctx-hint">🎤 Tap the mic in the chat input to speak in your language. Gemini understands all Indian languages.</div>
+    </div>
+
     <!-- Upload -->
     <div class="sidebar-section">
       <div class="sidebar-label">Pitch Deck Analysis</div>
@@ -655,15 +774,42 @@
 
     <!-- Input -->
     <div class="input-area">
+      <!-- Voice recording bar (shown while recording) -->
+      <div class="voice-bar" id="voiceBar">
+        <div class="voice-indicator">
+          <div class="voice-bar-line"></div>
+          <div class="voice-bar-line"></div>
+          <div class="voice-bar-line"></div>
+          <div class="voice-bar-line"></div>
+          <div class="voice-bar-line"></div>
+          <div class="voice-bar-line"></div>
+          <div class="voice-bar-line"></div>
+        </div>
+        <span class="voice-label">Listening… speak now</span>
+        <span class="voice-timer" id="voiceTimer">0:00</span>
+        <button class="voice-stop" onclick="stopRecording()">■ Stop</button>
+      </div>
+
+      <!-- Transcript preview (shown after recording) -->
+      <div class="transcript-preview" id="transcriptPreview">
+        <strong>🎤 Transcribed</strong>
+        <span id="transcriptText"></span>
+        <div class="transcript-actions">
+          <button class="tr-btn tr-send" onclick="sendTranscript()">Send to Gemini →</button>
+          <button class="tr-btn tr-discard" onclick="discardTranscript()">✕ Discard</button>
+        </div>
+      </div>
+
       <div class="input-row">
         <div class="input-actions-left">
           <label class="input-icon-btn" title="Upload pitch PDF" onclick="document.getElementById('pdfInput').click()">📎</label>
+          <button class="mic-btn" id="micBtn" onclick="toggleRecording()" title="Voice input — speak your question">🎤</button>
         </div>
-        <textarea id="chatInput" rows="1" placeholder="Ask anything about your startup journey..."
+        <textarea id="chatInput" rows="1" placeholder="Ask anything… or tap 🎤 to speak"
           onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
         <button class="send-btn" id="sendBtn" onclick="sendMessage()">→</button>
       </div>
-      <div class="input-hint"><kbd>Enter</kbd> to send &nbsp;·&nbsp; <kbd>Shift+Enter</kbd> for new line</div>
+      <div class="input-hint"><kbd>Enter</kbd> to send &nbsp;·&nbsp; <kbd>Shift+Enter</kbd> new line &nbsp;·&nbsp; 🎤 voice in any Indian language</div>
     </div>
   </div>
 
@@ -1411,6 +1557,166 @@ function clearChat() {
   }
   addMessage('ai', `Chat cleared — fresh start. What would you like to work on today? 🚀`);
 }
+// ── VOICE RECORDING (Web Speech API) ──
+let recognition = null;
+let isRecording = false;
+let timerInterval = null;
+let timerSeconds = 0;
+let finalTranscript = '';
+
+function buildRecognition() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) return null;
+
+  const r = new SpeechRecognition();
+  r.continuous = true;
+  r.interimResults = true;
+  r.lang = document.getElementById('voiceLang').value;
+
+  r.onresult = (e) => {
+    let interim = '';
+    finalTranscript = '';
+    for (let i = 0; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) finalTranscript += t;
+      else interim += t;
+    }
+    // Live preview in textarea while speaking
+    document.getElementById('chatInput').value = finalTranscript || interim;
+    autoResize(document.getElementById('chatInput'));
+  };
+
+  r.onerror = (e) => {
+    console.warn('Speech recognition error:', e.error);
+    if (e.error === 'not-allowed') {
+      showVoiceError('Microphone access denied. Please allow mic access in your browser.');
+    } else if (e.error === 'no-speech') {
+      showVoiceError('No speech detected. Try again.');
+    }
+    resetVoiceUI();
+  };
+
+  r.onend = () => {
+    if (isRecording) {
+      // Auto-restart if still in recording mode (handles browser auto-stop)
+      try { r.start(); } catch(e) {}
+    }
+  };
+
+  return r;
+}
+
+function toggleRecording() {
+  if (!GEMINI_API_KEY) { openApiModal(); return; }
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    showVoiceError('Voice input is not supported in this browser. Please use Chrome or Edge.');
+    return;
+  }
+
+  if (isRecording) {
+    stopRecording();
+  } else {
+    startRecording();
+  }
+}
+
+function startRecording() {
+  finalTranscript = '';
+  document.getElementById('chatInput').value = '';
+  document.getElementById('transcriptPreview').classList.remove('visible');
+
+  recognition = buildRecognition();
+  if (!recognition) return;
+
+  recognition.lang = document.getElementById('voiceLang').value;
+
+  try {
+    recognition.start();
+  } catch(e) {
+    showVoiceError('Could not start microphone. Please try again.');
+    return;
+  }
+
+  isRecording = true;
+
+  // UI: recording state
+  document.getElementById('micBtn').classList.add('recording');
+  document.getElementById('micBtn').textContent = '⏹';
+  document.getElementById('voiceBar').classList.add('active');
+  document.getElementById('sendBtn').disabled = true;
+
+  // Timer
+  timerSeconds = 0;
+  updateTimer();
+  timerInterval = setInterval(() => {
+    timerSeconds++;
+    updateTimer();
+    // Auto-stop at 60 seconds
+    if (timerSeconds >= 60) stopRecording();
+  }, 1000);
+}
+
+function stopRecording() {
+  isRecording = false;
+  if (recognition) { try { recognition.stop(); } catch(e) {} recognition = null; }
+  clearInterval(timerInterval);
+  resetVoiceUI();
+
+  const text = (finalTranscript || document.getElementById('chatInput').value).trim();
+
+  if (text) {
+    // Show transcript preview
+    document.getElementById('transcriptText').textContent = text;
+    document.getElementById('transcriptPreview').classList.add('visible');
+    document.getElementById('chatInput').value = text;
+    autoResize(document.getElementById('chatInput'));
+  }
+}
+
+function resetVoiceUI() {
+  document.getElementById('micBtn').classList.remove('recording');
+  document.getElementById('micBtn').textContent = '🎤';
+  document.getElementById('voiceBar').classList.remove('active');
+  document.getElementById('sendBtn').disabled = false;
+  document.getElementById('voiceTimer').textContent = '0:00';
+  clearInterval(timerInterval);
+}
+
+function updateTimer() {
+  const m = Math.floor(timerSeconds / 60);
+  const s = timerSeconds % 60;
+  document.getElementById('voiceTimer').textContent = `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+function sendTranscript() {
+  const text = document.getElementById('transcriptText').textContent.trim();
+  discardTranscript();
+  if (text) {
+    document.getElementById('chatInput').value = text;
+    sendMessage();
+  }
+}
+
+function discardTranscript() {
+  document.getElementById('transcriptPreview').classList.remove('visible');
+  document.getElementById('chatInput').value = '';
+  autoResize(document.getElementById('chatInput'));
+}
+
+function showVoiceError(msg) {
+  addMessage('ai', `⚠️ **Voice Input:** ${msg}`);
+  resetVoiceUI();
+}
+
+// Update recognition language when selector changes
+document.getElementById('voiceLang').addEventListener('change', () => {
+  if (isRecording) {
+    stopRecording();
+    setTimeout(startRecording, 300);
+  }
+});
 </script>
 </body>
 </html>
