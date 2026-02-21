@@ -17,8 +17,14 @@ export default function Hero() {
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl -z-10" />
 
       <div className="max-w-4xl mx-auto text-center">
-        <div className="inline-block mb-6 px-4 py-2 bg-secondary/50 border border-border rounded-full text-sm text-muted-foreground">
-          {t("home.badge")}
+        <div className="flex flex-col items-center gap-3 mb-6">
+          <div className="inline-block px-4 py-2 bg-secondary/50 border border-border rounded-full text-sm text-muted-foreground">
+            {t("home.badge")}
+          </div>
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-pink-500/10 border border-pink-500/30 rounded-full text-xs text-pink-400 font-medium">
+            <span>♀️</span>
+            <span>Only 2% of VC funding reaches women founders — we&apos;re closing that gap</span>
+          </div>
         </div>
 
         <h1 className="text-5xl md:text-7xl font-bold text-foreground mb-6 leading-tight">
