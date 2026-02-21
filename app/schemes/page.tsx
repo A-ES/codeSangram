@@ -126,7 +126,7 @@ export default function SchemesPage() {
                   </div>
 
                   <h3 className="text-2xl font-bold mb-3 leading-snug group-hover:text-primary transition-colors">
-                    {scheme.title}
+                    {t(`schemeList.${scheme.id}.title`)}
                   </h3>
 
                   {matched && scheme.matchReason && (
@@ -136,7 +136,7 @@ export default function SchemesPage() {
                   )}
 
                   <p className="text-muted-foreground mb-6 flex-1 text-sm md:text-base leading-relaxed">
-                    {scheme.description}
+                    {t(`schemeList.${scheme.id}.desc`)}
                   </p>
 
                   <div className="space-y-3 mb-8">
@@ -144,14 +144,14 @@ export default function SchemesPage() {
                       <IndianRupee className="w-5 h-5 text-muted-foreground shrink-0 mt-0.5" />
                       <div>
                         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">{t("schemes.fundingSupport")}</p>
-                        <p className="font-medium text-sm text-foreground">{scheme.funding}</p>
+                        <p className="font-medium text-sm text-foreground">{t(`schemeList.${scheme.id}.funding`)}</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-3 bg-background/50 p-3 rounded-xl border border-border/50">
                       <Target className="w-5 h-5 text-muted-foreground shrink-0 mt-0.5" />
                       <div>
                         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">{t("schemes.targetAudience")}</p>
-                        <p className="font-medium text-sm text-foreground">{scheme.target}</p>
+                        <p className="font-medium text-sm text-foreground">{t(`schemeList.${scheme.id}.target`)}</p>
                       </div>
                     </div>
                   </div>

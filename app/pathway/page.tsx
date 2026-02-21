@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useLocale } from "@/context/LocaleContext";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
@@ -25,6 +26,7 @@ const loadingPhrases = [
 
 export default function PathwayPage() {
     const { user, loading: authLoading } = useAuth();
+    const { t } = useLocale();
     const [activePhase, setActivePhase] = useState(1);
     const [phases, setPhases] = useState<PhaseData[]>([]);
     const [loading, setLoading] = useState(true);
@@ -132,10 +134,10 @@ export default function PathwayPage() {
                 <div className="text-center mb-16">
                     <h1 className="text-4xl md:text-5xl font-bold mb-4 flex items-center justify-center gap-3">
                         <Route className="w-10 h-10 text-primary" />
-                        Your Implementation Map
+                        {t("pathway.title")}
                     </h1>
                     <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-                        A turn-by-turn navigation route uniquely generated for your specific idea by your AI Mentor.
+                        {t("pathway.subtitle")}
                     </p>
                 </div>
 
@@ -146,9 +148,9 @@ export default function PathwayPage() {
                 ) : !user ? (
                     <div className="bg-muted border border-border rounded-2xl p-12 text-center space-y-6 max-w-2xl mx-auto mt-20">
                         <div className="text-5xl mb-4 animate-bounce">🔒</div>
-                        <h3 className="text-2xl font-bold">Sign in required</h3>
+                        <h3 className="text-2xl font-bold">{t("pathway.signInRequired")}</h3>
                         <p className="text-muted-foreground text-lg">
-                            Please log in to generate and view your custom AI map.
+                            {t("pathway.signInDesc")}
                         </p>
                         <div className="pt-4 flex justify-center">
                             <AuthModal />
@@ -185,7 +187,7 @@ export default function PathwayPage() {
                             />
                         </div>
                         <div className="text-center space-y-2">
-                            <p className="text-2xl font-bold text-foreground">Map is generating...</p>
+                            <p className="text-2xl font-bold text-foreground">{t("pathway.generating")}</p>
                             <p className="text-lg font-medium text-primary animate-pulse w-[300px] mx-auto">
                                 {loadingPhrases[loadingIndex]}
                             </p>
@@ -193,10 +195,10 @@ export default function PathwayPage() {
                     </div>
                 ) : error ? (
                     <div className="bg-destructive/10 border border-destructive/20 text-destructive rounded-2xl p-8 text-center max-w-2xl mx-auto">
-                        <h3 className="text-xl font-bold mb-2">Error mapping route</h3>
+                        <h3 className="text-xl font-bold mb-2">{t("pathway.errorTitle")}</h3>
                         <p>{error}</p>
                         <Button className="mt-6" onClick={() => window.location.href = '/assessment'}>
-                            Recalculate Route
+                            {t("pathway.recalculate")}
                         </Button>
                     </div>
                 ) : (
@@ -255,7 +257,7 @@ export default function PathwayPage() {
                                                     <div className="flex items-center gap-3 mb-2">
                                                         <Compass className={`w-5 h-5 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
                                                         <span className={`text-xs font-bold uppercase tracking-wider ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
-                                                            Waypoint {phaseNum}
+                                                            {t("pathway.waypoint")} {phaseNum}
                                                         </span>
                                                     </div>
                                                     <h3 className="text-xl font-bold mb-2 leading-tight">{phase.title}</h3>
@@ -274,16 +276,16 @@ export default function PathwayPage() {
                                     <div className="bg-card/80 backdrop-blur-md border border-border shadow-xl rounded-3xl p-8 max-w-lg w-full text-center relative overflow-hidden group">
                                         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-amber-500 to-primary" />
                                         <Landmark className="w-12 h-12 text-amber-500 mx-auto mb-4 drop-shadow-sm" />
-                                        <h3 className="text-2xl font-bold mb-3">Explore Funding & Schemes</h3>
+                                        <h3 className="text-2xl font-bold mb-3">{t("pathway.exploreSchemesTitle")}</h3>
                                         <p className="text-muted-foreground mb-6">
-                                            Once your implementation plan is set, discover government grants and financial assistance tailored for Indian startups.
+                                            {t("pathway.exploreSchemesDesc")}
                                         </p>
                                         <Button
                                             size="lg"
                                             className="w-full gap-2 text-md group-hover:bg-amber-500 group-hover:text-white transition-all duration-300"
                                             onClick={() => window.location.href = '/schemes'}
                                         >
-                                            View Government Schemes <Landmark className="w-4 h-4" />
+                                            {t("pathway.viewSchemesBtn")} <Landmark className="w-4 h-4" />
                                         </Button>
                                     </div>
                                 </div>
@@ -307,13 +309,13 @@ export default function PathwayPage() {
 
                                         <div className="mb-8 relative">
                                             <div className="inline-flex items-center justify-center bg-primary/10 text-primary px-4 py-1.5 rounded-full text-sm font-bold mb-4 shadow-inner">
-                                                📍 You are modifying:
+                                                {t("pathway.modifying")}
                                             </div>
                                             <h2 className="text-3xl font-bold leading-tight mb-2">
                                                 {activePhaseData.title}
                                             </h2>
                                             <p className="text-muted-foreground">
-                                                {activePhaseData.steps?.length || 0} Key Navigation Actions required to proceed to the next waypoint.
+                                                {activePhaseData.steps?.length || 0} {t("pathway.actionsRequired")}
                                             </p>
                                         </div>
 
@@ -355,13 +357,13 @@ export default function PathwayPage() {
                                                 disabled={activePhase === 1}
                                                 onClick={() => setActivePhase(Math.max(1, activePhase - 1))}
                                             >
-                                                Previous
+                                                {t("pathway.previous")}
                                             </Button>
                                             <Button
                                                 disabled={activePhase === phases.length}
                                                 onClick={() => setActivePhase(Math.min(phases.length, activePhase + 1))}
                                             >
-                                                Next Waypoint
+                                                {t("pathway.nextWaypoint")}
                                             </Button>
                                         </div>
                                     </motion.div>

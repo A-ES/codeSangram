@@ -25,7 +25,7 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
     setMounted(true);
     if (typeof window !== "undefined") {
       const stored = localStorage.getItem(STORAGE_KEY) as Locale | null;
-      if (stored === "en" || stored === "hi") setLocaleState(stored);
+      if (stored === "en" || stored === "hi" || stored === "kn") setLocaleState(stored);
     }
   }, []);
 
@@ -33,12 +33,12 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
     setLocaleState(next);
     if (typeof window !== "undefined") {
       localStorage.setItem(STORAGE_KEY, next);
-      document.documentElement.lang = next === "hi" ? "hi" : "en";
+      document.documentElement.lang = next;
     }
   }, []);
 
   useEffect(() => {
-    if (typeof document !== "undefined") document.documentElement.lang = locale === "hi" ? "hi" : "en";
+    if (typeof document !== "undefined") document.documentElement.lang = locale;
   }, [locale]);
 
   const t = useCallback(

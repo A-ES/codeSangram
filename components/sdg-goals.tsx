@@ -1,24 +1,30 @@
+"use client";
+
+import { useLocale } from "@/context/LocaleContext";
+
 export default function SDGGoals() {
+  const { t } = useLocale();
+
   const goals = [
     {
       number: '5',
-      title: 'Gender Equality',
-      description: 'Empowering women through AI mentorship & funding access'
+      title: t("sdgGoals.goal5Title"),
+      description: t("sdgGoals.goal5Desc")
     },
     {
       number: '8',
-      title: 'Decent Work & Growth',
-      description: 'Accelerating startup sustainability and economic impact'
+      title: t("sdgGoals.goal8Title"),
+      description: t("sdgGoals.goal8Desc")
     },
     {
       number: '9',
-      title: 'Industry & Innovation',
-      description: 'AI-powered digital infrastructure for innovation access'
+      title: t("sdgGoals.goal9Title"),
+      description: t("sdgGoals.goal9Desc")
     },
     {
       number: '10',
-      title: 'Reduced Inequalities',
-      description: 'Democratizing access to schemes, mentors, and capital'
+      title: t("sdgGoals.goal10Title"),
+      description: t("sdgGoals.goal10Desc")
     }
   ]
 
@@ -27,10 +33,10 @@ export default function SDGGoals() {
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-            Aligned with <span className="text-accent">UN SDG Goals</span>
+            {t("sdgGoals.heading")} <span className="text-accent">{t("sdgGoals.headingHighlight")}</span>
           </h2>
           <p className="text-lg text-muted-foreground">
-            Launch drives measurable impact across four Sustainable Development Goals
+            {t("sdgGoals.subtitle")}
           </p>
         </div>
 

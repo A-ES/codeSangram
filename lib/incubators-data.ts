@@ -1,5 +1,6 @@
 export const incubatorsData = [
   {
+    id: "thub",
     name: "T-Hub Hyderabad",
     location: "Hyderabad, Telangana",
     focus: "Technology, Innovation, Hardware",
@@ -8,6 +9,7 @@ export const incubatorsData = [
     link: "https://t-hub.co/",
   },
   {
+    id: "nasscom",
     name: "NASSCOM 10,000 Startups",
     location: "Multiple Cities",
     focus: "IT, Software, Deep Tech",
@@ -16,6 +18,7 @@ export const incubatorsData = [
     link: "https://10000startups.com/",
   },
   {
+    id: "ciba",
     name: "CIBA Goa",
     location: "Verna & Assagao, Goa",
     focus: "IT, Clean Tech, Food Tech",
@@ -24,6 +27,7 @@ export const incubatorsData = [
     link: "https://ciba.org.in/",
   },
   {
+    id: "villgro",
     name: "Villgro",
     location: "Chennai (Pan-India presence)",
     focus: "Social Enterprise, Healthcare, Agri-tech",
@@ -32,6 +36,7 @@ export const incubatorsData = [
     link: "https://villgro.org/",
   },
   {
+    id: "sine",
     name: "SINE IIT Bombay",
     location: "Mumbai, Maharashtra",
     focus: "Deep Tech, Medtech, Cleantech",
@@ -40,6 +45,7 @@ export const incubatorsData = [
     link: "https://sineiitb.org/",
   },
   {
+    id: "venture",
     name: "Venture Center (NCL Pune)",
     location: "Pune, Maharashtra",
     focus: "Chemicals, Materials, Bio-sciences",
@@ -47,5 +53,5 @@ export const incubatorsData = [
     trustScore: 97,
     link: "https://www.venturecenter.co.in/",
   },
-  
+
 ] as const;

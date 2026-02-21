@@ -58,7 +58,7 @@ export default function Navigation() {
               onClick={() => setLangOpen((o) => !o)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-background/50 text-sm text-muted-foreground hover:text-foreground transition"
             >
-              {locale === 'hi' ? 'हिंदी' : 'English'}
+              {locale === 'hi' ? 'हिंदी' : locale === 'kn' ? 'ಕನ್ನಡ' : 'English'}
               <ChevronDown className="w-4 h-4" />
             </button>
             {langOpen && (
@@ -76,6 +76,13 @@ export default function Navigation() {
                   className={`w-full text-left px-4 py-2 text-sm ${locale === 'hi' ? 'bg-primary/10 text-primary font-medium' : 'text-foreground hover:bg-muted'}`}
                 >
                   हिंदी
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setLocale('kn'); setLangOpen(false); }}
+                  className={`w-full text-left px-4 py-2 text-sm ${locale === 'kn' ? 'bg-primary/10 text-primary font-medium' : 'text-foreground hover:bg-muted'}`}
+                >
+                  ಕನ್ನಡ
                 </button>
               </div>
             )}

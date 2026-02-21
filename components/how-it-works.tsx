@@ -1,24 +1,30 @@
+"use client";
+
+import { useLocale } from "@/context/LocaleContext";
+
 export default function HowItWorks() {
+  const { t } = useLocale();
+
   const steps = [
     {
       number: '1',
-      title: 'Assessment',
-      description: 'Complete startup readiness form. AI scores your maturity across 6 dimensions.'
+      title: t("howItWorks.step1Title"),
+      description: t("howItWorks.step1Desc")
     },
     {
       number: '2',
-      title: 'Funding Plan',
-      description: 'AI generates your personalized funding roadmap with schemes & incubators.'
+      title: t("howItWorks.step2Title"),
+      description: t("howItWorks.step2Desc")
     },
     {
       number: '3',
-      title: 'Discover & Apply',
-      description: 'Explore matched schemes and incubators, apply with AI-prepared checklists.'
+      title: t("howItWorks.step3Title"),
+      description: t("howItWorks.step3Desc")
     },
     {
       number: '4',
-      title: 'Get Mentored',
-      description: 'Chat with AI Mentor for pitch refinement, compliance, and growth strategy.'
+      title: t("howItWorks.step4Title"),
+      description: t("howItWorks.step4Desc")
     }
   ]
 
@@ -27,10 +33,10 @@ export default function HowItWorks() {
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-            How <span className="text-primary">SheLaunch AI</span> Works
+            {t("howItWorks.heading")} <span className="text-primary">{t("howItWorks.headingHighlight")}</span>{t("howItWorks.headingSuffix")}
           </h2>
           <p className="text-lg text-muted-foreground">
-            From registration to funded startup in structured steps
+            {t("howItWorks.subtitle")}
           </p>
         </div>
 

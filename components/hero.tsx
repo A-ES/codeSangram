@@ -72,11 +72,11 @@ export default function Hero() {
           </div>
           <div>
             <div className="text-2xl font-bold text-primary mb-2">5</div>
-            <div className="text-sm text-muted-foreground">AI Modules</div>
+            <div className="text-sm text-muted-foreground">{t("common.aiModules")}</div>
           </div>
           <div>
             <div className="text-2xl font-bold text-primary mb-2">SDG</div>
-            <div className="text-sm text-muted-foreground">Aligned</div>
+            <div className="text-sm text-muted-foreground">{t("common.sdgAligned")}</div>
           </div>
         </div>
 
@@ -99,16 +99,16 @@ export default function Hero() {
               </div>
               <div className="grid grid-cols-3 gap-4 text-center">
                 <div>
-                  <div className="text-xs text-muted-foreground mb-1">Stage</div>
-                  <div className="text-sm font-semibold text-foreground">MVP</div>
+                  <div className="text-xs text-muted-foreground mb-1">{t("common.stage")}</div>
+                  <div className="text-sm font-semibold text-foreground">{t("common.mvp")}</div>
                 </div>
                 <div>
-                  <div className="text-xs text-muted-foreground mb-1">Target</div>
+                  <div className="text-xs text-muted-foreground mb-1">{t("common.target")}</div>
                   <div className="text-sm font-semibold text-foreground">₹20L</div>
                 </div>
                 <div>
-                  <div className="text-xs text-muted-foreground mb-1">Sector</div>
-                  <div className="text-sm font-semibold text-foreground">FinTech</div>
+                  <div className="text-xs text-muted-foreground mb-1">{t("common.sector")}</div>
+                  <div className="text-sm font-semibold text-foreground">{t("common.finTech")}</div>
                 </div>
               </div>
             </div>

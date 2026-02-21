@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useLocale } from "@/context/LocaleContext";
 
 const loadingPhrases = [
     "Analyzing your market potential...",
@@ -16,6 +17,7 @@ const loadingPhrases = [
 ];
 
 export default function AssessmentPage() {
+    const { t } = useLocale();
     const [formData, setFormData] = useState({
         startupName: "",
         problem: "",
@@ -94,9 +96,9 @@ export default function AssessmentPage() {
     return (
         <div className="min-h-screen pt-24 pb-12 bg-background text-foreground">
             <div className="max-w-3xl mx-auto px-6">
-                <h1 className="text-4xl font-bold mb-4">Startup Readiness Assessment</h1>
+                <h1 className="text-4xl font-bold mb-4">{t("assessment.title")}</h1>
                 <p className="text-muted-foreground mb-8">
-                    Tell us about your idea. Our AI will evaluate your readiness, identify risks, and suggest the right funding path.
+                    {t("assessment.subtitle")}
                 </p>
 
                 {!result ? (
@@ -178,7 +180,7 @@ export default function AssessmentPage() {
 
                         <div className="flex gap-4">
                             <Button variant="outline" onClick={() => setResult(null)}>
-                                Retake Assessment
+                                {t("assessment.retake")}
                             </Button>
                             <Button asChild className="flex-1">
                                 <a href="/pathway">View Funding Pathway</a>

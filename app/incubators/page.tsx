@@ -154,15 +154,15 @@ export default function IncubatorsPage() {
                       )}
                       <div className="flex flex-col items-end gap-1">
                         <TrustScoreRing score={incubator.trustScore} />
-<span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground flex items-center gap-1">
-                            <ShieldCheck className="w-3 h-3 text-emerald-500" /> {t("incubators.trust")}
-                          </span>
+                        <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground flex items-center gap-1">
+                          <ShieldCheck className="w-3 h-3 text-emerald-500" /> {t("incubators.trust")}
+                        </span>
                       </div>
                     </div>
                   </div>
 
                   <h3 className="text-2xl font-bold mb-2 leading-snug group-hover:text-primary transition-colors">
-                    {incubator.name}
+                    {t(`incubatorList.${incubator.id}.name`)}
                   </h3>
 
                   {matched && incubator.matchReason && (
@@ -173,17 +173,17 @@ export default function IncubatorsPage() {
 
                   <div className="flex items-center gap-2 mb-6 text-muted-foreground">
                     <MapPin className="w-4 h-4 shrink-0" />
-                    <span className="text-sm font-medium">{incubator.location}</span>
+                    <span className="text-sm font-medium">{t(`incubatorList.${incubator.id}.location`)}</span>
                   </div>
 
                   <div className="space-y-4 mb-8 flex-1">
                     <div className="bg-background/50 p-4 rounded-xl border border-border/50">
                       <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">{t("incubators.focusIndustries")}</p>
-                      <p className="font-medium text-sm text-foreground">{incubator.focus}</p>
+                      <p className="font-medium text-sm text-foreground">{t(`incubatorList.${incubator.id}.focus`)}</p>
                     </div>
                     <div className="bg-background/50 p-4 rounded-xl border border-border/50">
                       <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">{t("incubators.keyPerks")}</p>
-                      <p className="font-medium text-sm text-foreground">{incubator.perks}</p>
+                      <p className="font-medium text-sm text-foreground">{t(`incubatorList.${incubator.id}.perks`)}</p>
                     </div>
                   </div>
 

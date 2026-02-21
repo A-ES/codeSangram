@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useLocale } from "@/context/LocaleContext";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
@@ -30,6 +31,7 @@ interface SavedIdea {
 
 export default function DashboardPage() {
     const { user, loading: authLoading } = useAuth();
+    const { t } = useLocale();
     const [savedIdeas, setSavedIdeas] = useState<SavedIdea[]>([]);
     const [isClient, setIsClient] = useState(false);
 
@@ -87,15 +89,15 @@ export default function DashboardPage() {
                     <div>
                         <h1 className="text-4xl md:text-5xl font-bold mb-4 flex items-center gap-3">
                             <Rocket className="w-10 h-10 text-primary" />
-                            Startup Dashboard
+                            {t("dashboard.title")}
                         </h1>
                         <p className="text-xl text-muted-foreground max-w-2xl">
-                            Manage your startup ideas, view AI readiness assessments, and track your personalized implementation roadmaps.
+                            {t("dashboard.subtitle")}
                         </p>
                     </div>
                     {savedIdeas.length > 0 && (
                         <Button size="lg" className="w-full md:w-auto gap-2" onClick={() => window.location.href = '/assessment'}>
-                            <Plus className="w-5 h-5" /> New Idea
+                            <Plus className="w-5 h-5" /> {t("dashboard.newIdea")}
                         </Button>
                     )}
                 </div>
@@ -109,12 +111,12 @@ export default function DashboardPage() {
                         <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mb-6">
                             <Lightbulb className="w-10 h-10 text-primary" />
                         </div>
-                        <h2 className="text-3xl font-bold mb-4">No ideas saved yet</h2>
+                        <h2 className="text-3xl font-bold mb-4">{t("dashboard.noIdeasTitle")}</h2>
                         <p className="text-muted-foreground text-lg mb-8 max-w-lg">
-                            Take the AI Readiness Assessment to evaluate your first startup concept, get an instant score, and generate your business roadmap!
+                            {t("dashboard.noIdeasSubtitle")}
                         </p>
                         <Button size="lg" className="gap-2" onClick={() => window.location.href = '/assessment'}>
-                            <Plus className="w-5 h-5" /> Start First Assessment
+                            <Plus className="w-5 h-5" /> {t("dashboard.startFirst")}
                         </Button>
                     </motion.div>
                 ) : (
@@ -145,7 +147,7 @@ export default function DashboardPage() {
                                                 <span className={`text-2xl font-black ${isScoreHigh ? 'text-emerald-500' : isScoreMedium ? 'text-amber-500' : 'text-rose-500'}`}>
                                                     {score}
                                                 </span>
-                                                <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Readiness Score</span>
+                                                <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">{t("dashboard.readinessScore")}</span>
                                             </div>
                                         </div>
 
@@ -173,7 +175,7 @@ export default function DashboardPage() {
                                             className="w-full justify-between group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all duration-300"
                                             onClick={() => handleSelectIdea(idea.id)}
                                         >
-                                            {idea.pathwayData ? "View Saved Map" : "Generate Map"}
+                                            {idea.pathwayData ? t("dashboard.viewMap") : t("dashboard.generateMap")}
                                             <ArrowRight className="w-4 h-4" />
                                         </Button>
                                     </motion.div>
