@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { generateJSON } from '@/lib/gemini';
 
 export async function POST(req: Request) {
     try {
@@ -24,42 +25,12 @@ The JSON object must have exactly these keys:
 }
 `;
 
-        // Make request to local Ollama instance
-        const ollamaResponse = await fetch('http://localhost:11434/api/generate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                model: 'llama3.2',
-                prompt: prompt,
-                stream: false,
-                format: 'json',
-                options: {
-                    num_ctx: 1024,
-                    temperature: 0.2
-                }
-            }),
-        });
-
-        if (!ollamaResponse.ok) {
-            throw new Error(`Ollama responded with status: ${ollamaResponse.status}`);
-        }
-
-        const ollamaData = await ollamaResponse.json();
-        let resultJSON = {};
-
-        try {
-            resultJSON = JSON.parse(ollamaData.response);
-        } catch (err) {
-            console.error("Failed to parse Ollama JSON:", ollamaData.response);
-            return NextResponse.json({ error: "Invalid JSON format from Ollama" }, { status: 500 });
-        }
-
+        const resultJSON = await generateJSON(prompt);
         return NextResponse.json(resultJSON);
-
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error("Assessment API routing error:", error);
         return NextResponse.json(
-            { error: "Failed to perform assessment. Ensure Ollama is running locally with llama3.2 model." },
+            { error: "Failed to perform assessment. Please try again." },
             { status: 500 }
         );
     }

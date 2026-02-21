@@ -1,0 +1,51 @@
+export const incubatorsData = [
+  {
+    name: "T-Hub Hyderabad",
+    location: "Hyderabad, Telangana",
+    focus: "Technology, Innovation, Hardware",
+    perks: "State-of-the-art facility, Corporate partnerships, Global market access",
+    trustScore: 98,
+    link: "https://t-hub.co/",
+  },
+  {
+    name: "NASSCOM 10,000 Startups",
+    location: "Multiple Cities",
+    focus: "IT, Software, Deep Tech",
+    perks: "Mentorship, Investor connect, Enterprise connect",
+    trustScore: 95,
+    link: "https://10000startups.com/",
+  },
+  {
+    name: "CIBA Goa",
+    location: "Verna & Assagao, Goa",
+    focus: "IT, Clean Tech, Food Tech",
+    perks: "Seed funding, Workspaces, Industry mentoring",
+    trustScore: 92,
+    link: "https://ciba.org.in/",
+  },
+  {
+    name: "Villgro",
+    location: "Chennai (Pan-India presence)",
+    focus: "Social Enterprise, Healthcare, Agri-tech",
+    perks: "Social impact focus, Mentorship, Seed funding",
+    trustScore: 96,
+    link: "https://villgro.org/",
+  },
+  {
+    name: "SINE IIT Bombay",
+    location: "Mumbai, Maharashtra",
+    focus: "Deep Tech, Medtech, Cleantech",
+    perks: "Technical infrastructure, IIT network, Early stage funding",
+    trustScore: 99,
+    link: "https://sineiitb.org/",
+  },
+  {
+    name: "Venture Center (NCL Pune)",
+    location: "Pune, Maharashtra",
+    focus: "Chemicals, Materials, Bio-sciences",
+    perks: "Specialized labs, Analytical facilities, Grant facilitation",
+    trustScore: 97,
+    link: "https://www.venturecenter.co.in/",
+  },
+  
+] as const;

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { generateJSON } from '@/lib/gemini';
 
 export async function POST(req: Request) {
     try {
@@ -24,41 +25,12 @@ The JSON object must have a "phases" array containing exactly 4 objects. Each ob
 }
 `;
 
-        const ollamaResponse = await fetch('http://localhost:11434/api/generate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                model: 'llama3.2',
-                prompt: prompt,
-                stream: false,
-                format: 'json',
-                options: {
-                    num_ctx: 1024,
-                    temperature: 0.3
-                }
-            }),
-        });
-
-        if (!ollamaResponse.ok) {
-            throw new Error(`Ollama responded with status: ${ollamaResponse.status}`);
-        }
-
-        const ollamaData = await ollamaResponse.json();
-        let resultJSON = {};
-
-        try {
-            resultJSON = JSON.parse(ollamaData.response);
-        } catch (err) {
-            console.error("Failed to parse Ollama JSON:", ollamaData.response);
-            return NextResponse.json({ error: "Invalid JSON format from Ollama" }, { status: 500 });
-        }
-
+        const resultJSON = await generateJSON<{ phases: unknown[] }>(prompt);
         return NextResponse.json(resultJSON);
-
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error("Pathway API routing error:", error);
         return NextResponse.json(
-            { error: "Failed to generate pathway." },
+            { error: "Failed to generate pathway. Please try again." },
             { status: 500 }
         );
     }

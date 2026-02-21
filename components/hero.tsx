@@ -1,11 +1,13 @@
 "use client";
 
 import { useAuth } from "@/context/AuthContext";
+import { useLocale } from "@/context/LocaleContext";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { useRouter } from "next/navigation";
 
 export default function Hero() {
   const { user } = useAuth();
+  const { t } = useLocale();
   const router = useRouter();
 
   return (
@@ -16,15 +18,15 @@ export default function Hero() {
 
       <div className="max-w-4xl mx-auto text-center">
         <div className="inline-block mb-6 px-4 py-2 bg-secondary/50 border border-border rounded-full text-sm text-muted-foreground">
-          Powered by AI · Built for Founders
+          {t("home.badge")}
         </div>
 
         <h1 className="text-5xl md:text-7xl font-bold text-foreground mb-6 leading-tight">
-          Your AI-Powered <span className="text-primary">Startup Growth</span> Advisor
+          {t("home.title")}<span className="text-primary">{t("home.titleHighlight")}</span>{t("home.titleSuffix")}
         </h1>
 
         <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
-          Transform fragmented startup ecosystems into intelligent growth pathways. Get personalized readiness scores, funding roadmaps, scheme discovery, and AI mentorship — all in one place.
+          {t("home.subtitle")}
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16 items-center">
@@ -33,12 +35,12 @@ export default function Hero() {
               onClick={() => router.push('/assessment')}
               className="bg-primary text-primary-foreground px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition"
             >
-              Start Readiness Assessment
+              {t("home.startAssessment")}
             </button>
           ) : (
             <AuthModal customButton={
               <button className="bg-primary text-primary-foreground px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition">
-                Start Readiness Assessment
+                {t("home.startAssessment")}
               </button>
             } />
           )}
@@ -48,12 +50,12 @@ export default function Hero() {
               onClick={() => router.push('/ai-mentor')}
               className="border border-primary text-primary px-8 py-3 rounded-lg font-semibold hover:bg-primary/10 transition inline-block"
             >
-              Try AI Mentor
+              {t("home.tryMentor")}
             </button>
           ) : (
             <AuthModal customButton={
               <button className="border border-primary text-primary px-8 py-3 rounded-lg font-semibold hover:bg-primary/10 transition inline-block">
-                Try AI Mentor
+                {t("home.tryMentor")}
               </button>
             } />
           )}
@@ -62,11 +64,11 @@ export default function Hero() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
           <div>
             <div className="text-2xl font-bold text-primary mb-2">12+</div>
-            <div className="text-sm text-muted-foreground">Govt Schemes</div>
+            <div className="text-sm text-muted-foreground">{t("footer.schemes")}</div>
           </div>
           <div>
             <div className="text-2xl font-bold text-primary mb-2">12+</div>
-            <div className="text-sm text-muted-foreground">Incubators</div>
+            <div className="text-sm text-muted-foreground">{t("footer.incubators")}</div>
           </div>
           <div>
             <div className="text-2xl font-bold text-primary mb-2">5</div>
@@ -87,7 +89,7 @@ export default function Hero() {
               <div className="w-3 h-3 rounded-full bg-muted" />
             </div>
             <div className="text-left">
-              <div className="text-sm text-muted-foreground mb-4">Startup Readiness Score</div>
+              <div className="text-sm text-muted-foreground mb-4">{t("home.startupScore")}</div>
               <div className="flex items-baseline gap-2 mb-4">
                 <span className="text-4xl font-bold text-primary">78</span>
                 <span className="text-muted-foreground">/100</span>

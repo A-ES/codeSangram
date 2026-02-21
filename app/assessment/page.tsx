@@ -59,7 +59,8 @@ export default function AssessmentPage() {
             });
 
             if (!res.ok) {
-                throw new Error("Failed to get assessment. Is Ollama running?");
+                const errData = await res.json().catch(() => ({}));
+                throw new Error(errData.error || "Failed to get assessment. Please try again.");
             }
 
             const data = await res.json();

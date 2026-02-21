@@ -82,7 +82,8 @@ export default function PathwayPage() {
                 });
 
                 if (!res.ok) {
-                    throw new Error("Failed to generate custom roadmap. Is Ollama running?");
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.error || "Failed to generate roadmap. Please try again.");
                 }
 
                 const data = await res.json();

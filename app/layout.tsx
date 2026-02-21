@@ -38,6 +38,7 @@ export const viewport = {
 
 
 import { AuthProvider } from '@/context/AuthContext'
+import { LocaleProvider } from '@/context/LocaleContext'
 import Navigation from '@/components/navigation'
 import PhonePopup from '@/components/phone-popup'
 
@@ -50,9 +51,11 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <body className="font-sans antialiased">
         <AuthProvider>
-          <Navigation />
-          {children}
-          <PhonePopup />
+          <LocaleProvider>
+            <Navigation />
+            {children}
+            <PhonePopup />
+          </LocaleProvider>
         </AuthProvider>
         <Analytics />
       </body>
